@@ -7,16 +7,25 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    
+    <!-- 🚀 音乐预加载，解决卡顿 -->
+    <link rel="preload" href="bgm.mp3" as="audio" type="audio/mpeg">
+
     <title>月翼smile的小站 </title>
     <!-- 强制指定网站图标（哥特暗金时钟） -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' stroke='%23c9a063' stroke-width='8' fill='none'/><line x1='50' y1='50' x2='50' y2='20' stroke='%23c9a063' stroke-width='6' stroke-linecap='round'/><line x1='50' y1='50' x2='80' y2='50' stroke='%238b0000' stroke-width='4' stroke-linecap='round'/><circle cx='50' cy='50' r='5' fill='%23c9a063'/></svg>">
     
-    <!-- 📇 社交分享高级卡片 -->
+    <!-- 📇 社交分享高级卡片 (已替换图片并补全标签) -->
     <meta property="og:title" content="月翼smile的小站">
     <meta property="og:description" content="欢迎来到我的小站，这里存放着我的OC设定、故事与游戏。">
-    <meta property="og:image" content="https://i2.hdslb.com/bfs/new_dyn/db7692481c92a2b1dbd599fe88e614c3449174100.png@1052w_!web-dynamic.avif">
+    <meta property="og:image" content="https://i2.hdslb.com/bfs/new_dyn/b09808fa24bdca62d5f8a50121e2d523449174100.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:url" content="https://yueyismile.github.io">
     <meta property="og:type" content="website">
+    <!-- 兼容 Twitter 卡片 -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://i2.hdslb.com/bfs/new_dyn/b09808fa24bdca62d5f8a50121e2d523449174100.png">
 
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Noto+Serif+SC:wght@300;600;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -27,19 +36,13 @@
             --text-main: #e8e8eb; --text-muted: #8a8a93;
             --accent-gold: #c9a063; --accent-crimson: #8b0000; --accent-blood: #cc0000;
         }
-                /* 🛡️ 图片防拖拽/防选中/防手机长按保存护盾 */
-        img {
-            -webkit-user-drag: none; /* 禁止电脑端鼠标拖拽图片 */
-            user-select: none;       /* 禁止鼠标选中图片 */
-            -webkit-touch-callout: none; /* 禁止手机端长按弹出保存菜单 */
-        }
+        /* 🛡️ 图片防拖拽/防选中/防手机长按保存护盾 */
+        img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         /* 🛡️ 修复页面被撑破无限拉长的终极安全锁 */
-        html, body {
-            height: auto !important; min-height: 100vh; max-width: 100vw; overflow-x: hidden;
-        }
+        html, body { height: auto !important; min-height: 100vh; max-width: 100vw; overflow-x: hidden; }
 
         body {
             background-color: var(--bg-dark); color: var(--text-main);
@@ -69,7 +72,6 @@
             transform: translate(-50%, -50%); color: #c9a063; font-size: 2.5rem; font-weight: bold;
         }
         .loading-text { font-family: 'Cinzel', serif; color: #e8e8eb; font-size: 1.5rem; letter-spacing: 8px; margin-top: 200px; animation: loaderPulse 1.5s infinite alternate; }
-        
         @keyframes loaderSpin { 100% { transform: rotate(360deg); } }
         @keyframes loaderPulse { 0% { opacity: 0.3; text-shadow: none; } 100% { opacity: 1; text-shadow: 0 0 20px #cc0000; } }
 
@@ -95,13 +97,12 @@
             0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; border: 3px solid #ff0000; box-shadow: 0 0 20px #ff0000; }
             100% { transform: translate(-50%, -50%) scale(25); opacity: 0; border: 1px solid #8b0000; box-shadow: 0 0 50px #8b0000; }
         }
-
         @keyframes trailFade {
             0% { transform: translate(-50%, -50%) translate(0, 0) scale(1); opacity: 1; }
             100% { transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
         }
         
-        /* 呼吸光晕（原版每帧重算大面积 box-shadow，改为伪元素做 opacity 呼吸） */
+        /* 呼吸光晕 */
         @keyframes breathGlowOpacity { 0% { opacity: 0.12; } 50% { opacity: 0.55; } 100% { opacity: 0.12; } }
         .profile-card::after, .preview-card::before {
             content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
@@ -140,67 +141,35 @@
         .scroll-down { position: absolute; bottom: 40px; color: var(--text-muted); font-size: 1.5rem; animation: bounce 2s infinite; cursor: pointer; transition: all 0.3s; }
         .scroll-down:hover { color: var(--accent-blood); }
 
-        /* ================= 首屏搜索框 (固定在最顶部位置，不跟随滚动) ================= */
+        /* ================= 首屏搜索框 ================= */
         .hero-search-box {
-            position: absolute; /* 👈 改成了 absolute，它会待在页面最顶部的原始位置，随页面滚动 */
-            top: 25px;       /* 距离页面顶端距离 */
-            left: 50%;
+            position: absolute; top: 25px; left: 50%;
             transform: translateX(-50%);
-            width: 90%;
-            max-width: 900px; /* 👈 拉长到了900px，非常有排面 */
-            z-index: 99999; /* 保证层级极高，不被遮挡 */
+            width: 90%; max-width: 900px; z-index: 99999;
             animation: fadeIn 2s ease-out;
         }
         .hero-search-input {
-            width: 100%;
-            background: rgba(8, 8, 10, 0.85); /* 稍微加深底色，防止穿透 */
-            border: 1px solid rgba(201, 160, 99, 0.4);
-            border-radius: 4px;
-            padding: 15px 20px 15px 50px;
-            color: #fff;
-            font-family: 'Noto Serif SC', serif;
-            font-size: 1rem;
-            letter-spacing: 2px;
-            outline: none;
-            cursor: pointer;
-            transition: all 0.4s ease;
+            width: 100%; background: rgba(8, 8, 10, 0.85);
+            border: 1px solid rgba(201, 160, 99, 0.4); border-radius: 4px;
+            padding: 15px 20px 15px 50px; color: #fff;
+            font-family: 'Noto Serif SC', serif; font-size: 1rem; letter-spacing: 2px;
+            outline: none; cursor: pointer; transition: all 0.4s ease;
             box-shadow: inset 0 0 15px rgba(0,0,0,0.8), 0 0 15px rgba(139,0,0,0.1);
         }
         .hero-search-input::placeholder { color: #666; }
         .hero-search-input:hover, .hero-search-input:focus {
-            border-color: var(--accent-blood);
-            background: rgba(15, 5, 8, 0.95);
+            border-color: var(--accent-blood); background: rgba(15, 5, 8, 0.95);
             box-shadow: inset 0 0 20px rgba(0,0,0,0.9), 0 0 30px rgba(204,0,0,0.4);
         }
         .hero-search-icon {
-            position: absolute;
-            left: 20px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--accent-gold);
-            font-size: 1.1rem;
-            pointer-events: none;
-            transition: all 0.4s ease;
+            position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+            color: var(--accent-gold); font-size: 1.1rem; pointer-events: none; transition: all 0.4s ease;
         }
-        .hero-search-input:hover + .hero-search-icon,
-        .hero-search-input:focus + .hero-search-icon {
-            color: var(--accent-blood);
-            text-shadow: 0 0 10px var(--accent-blood);
-        }
+        .hero-search-input:hover + .hero-search-icon, .hero-search-input:focus + .hero-search-icon { color: var(--accent-blood); text-shadow: 0 0 10px var(--accent-blood); }
         .hero-search-shortcut {
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: #222;
-            color: #888;
-            font-size: 0.75rem;
-            padding: 4px 8px;
-            border-radius: 4px;
-            border: 1px solid #444;
-            pointer-events: none;
-            font-family: 'Cinzel', serif;
-            letter-spacing: 1px;
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            background: #222; color: #888; font-size: 0.75rem; padding: 4px 8px;
+            border-radius: 4px; border: 1px solid #444; pointer-events: none; font-family: 'Cinzel', serif; letter-spacing: 1px;
         }
 
         /* =========================================
@@ -290,7 +259,7 @@
             .profile-card { flex-direction: column; padding: 40px 20px; gap: 40px; } .card-wrapper { padding: 8px; }
             .stats-board { flex-wrap: wrap; justify-content: center; } .author-bio::first-letter { font-size: 2.5rem; }
             .corner-rose { width: 200px; height: 200px; opacity: 0.1; }
-            .hero-search-box { top: 15px; width: 95%; } /* 手机端稍微调整 */
+            .hero-search-box { top: 15px; width: 95%; } 
         }
 
         /* === 满级神装包样式 (时钟/右键/3D) === */
@@ -489,11 +458,11 @@
             <a href="relationships.html" class="btn-epic" style="color: #c9a063; border-color: #c9a063; margin-top: 10px;">查看人物关系档案</a>
         </div>
     </section>
-            <!-- 📺 主页 B 站视频专属展区 -->
+    
+    <!-- 📺 主页 B 站视频专属展区 -->
     <section style="padding: 80px 5%; position: relative; z-index: 1; text-align: center; background: radial-gradient(circle at center, rgba(0,161,214,0.1), transparent 70%); border-top: 1px solid rgba(0,161,214,0.2);">
         <div class="reveal" style="max-width: 900px; margin: 0 auto; background: rgba(8, 8, 10, 0.85); border: 1px solid #00a1d6; box-shadow: 0 0 40px rgba(0, 161, 214, 0.2), inset 0 0 50px rgba(0,0,0,0.9); border-radius: 8px; padding: 50px 30px; position: relative; overflow: hidden;">
             
-            <!-- 巨大的 B 站图标，带呼吸发光 -->
             <i class="fab fa-bilibili" style="font-size: 4rem; color: #00a1d6; margin-bottom: 20px; animation: breatheBili 2s infinite alternate; text-shadow: 0 0 20px rgba(0, 161, 214, 0.6);"></i>
             
             <h2 style="font-family: 'Cinzel', serif; font-size: 2.5rem; color: #fff; letter-spacing: 5px; margin-bottom: 15px; text-shadow: 0 0 15px rgba(0, 161, 214, 0.5);">我的视频作品传送门</h2>
@@ -502,7 +471,6 @@
                 “除了静止的画卷与文字，这里还有跳动的影像。<br>点击下方，进入我的 B 站影像档案馆，观看所有oc·手书·绘画·建模·动画·MMD与其他有趣内容视频。”
             </p>
             
-            <!-- 传送门按钮 -->
             <a href="videos.html" class="btn-epic" style="padding: 18px 60px; font-size: 1.2rem; color: #fff; border-color: #00a1d6; background: rgba(0, 161, 214, 0.2); display: inline-flex; align-items: center; gap: 15px; box-shadow: 0 0 30px rgba(0, 161, 214, 0.4);">
                 启封影像档案馆 <i class="fas fa-chevron-right" style="font-size: 1rem; animation: arrowMove 1s infinite alternate;"></i>
             </a>
@@ -510,7 +478,6 @@
     </section>
 
     <style>
-        /* 给这个区块加的专属动画 */
         @keyframes breatheBili {
             0% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(0, 161, 214, 0.3)); }
             100% { transform: scale(1.1); filter: drop-shadow(0 0 30px rgba(0, 161, 214, 0.8)); }
@@ -527,43 +494,33 @@
         
         <div class="reveal" style="max-width: 1000px; margin: 0 auto; background: rgba(8, 8, 10, 0.85); border: 1px solid var(--accent-gold); box-shadow: 0 0 40px rgba(139,0,0,0.3), inset 0 0 50px rgba(0,0,0,0.9); border-radius: 6px; display: flex; flex-wrap: wrap; overflow: hidden; position: relative;">
             
-            <!-- 左侧：游戏封面 -->
             <div style="flex: 1 1 400px; min-height: 350px; position: relative; border-right: 1px solid #333;">
                 <img src="https://i2.hdslb.com/bfs/new_dyn/2ebb93a52670e2c98f446038df2b65c9449174100.jpg@1052w_!web-dynamic.avif" alt="游戏封面" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; filter: grayscale(40%) contrast(1.2); opacity: 0.8;" loading="lazy" decoding="async">
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, transparent, rgba(8,8,10,0.9)); pointer-events: none;"></div>
             </div>
 
-            <!-- 右侧：游戏介绍与按钮区 -->
             <div style="flex: 1 1 500px; padding: 50px 40px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 2;">
                 <h3 style="font-family: 'Cinzel', serif; font-size: 2.2rem; color: #fff; margin-bottom: 10px; letter-spacing: 3px; text-shadow: 0 0 15px rgba(201,160,99,0.5);">Utopia</h3>
                 
-                <!-- 游戏标签 -->
                 <div style="display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;">
                     <span style="padding: 4px 12px; background: rgba(139,0,0,0.3); border: 1px solid var(--accent-blood); color: #ddd; font-size: 0.8rem; border-radius: 2px; letter-spacing: 1px;">RPG Maker MV</span>
                     <span style="padding: 4px 12px; background: rgba(139,0,0,0.3); border: 1px solid var(--accent-blood); color: #ddd; font-size: 0.8rem; border-radius: 2px; letter-spacing: 1px;">恐怖猎奇</span>
                     <span style="padding: 4px 12px; background: rgba(139,0,0,0.3); border: 1px solid var(--accent-blood); color: #ddd; font-size: 0.8rem; border-radius: 2px; letter-spacing: 1px;">百合/水仙向</span>
                 </div>
 
-                <!-- 游戏简介文案 -->
                 <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 2; text-align: justify; margin-bottom: 35px;">
                       这是我三年前给oc制作的游戏，使用RPG MAKER制作，现在看已经是黑历史了。如果不嫌弃的话可以玩玩看，最近把它弄成了网页版，但是bug可能会有点多。（如果安卓/Windows安装包下载不了，或者网页版出了什么问题的话可以B站私信我，虽然这就是一个没啥东西的垃圾小游戏，嘿嘿~）<br><br>
                       游戏内容：一个粗糙的RPG小游戏，讲的是主角019从睡梦中醒来，发现自己失去了记忆，身处于一个陌生的怪物遍布的地方。一个和祂长得一模一样的少女022救了祂，并愿意帮助祂找回记忆，带祂在这个满是自己的世界寻找一切的真相的故事······然而019发现，它们所处的世界的所有人都长着一模一样的脸，并且以同类为食，而那些怪物只是它们之中的普通人发疯失控之后变成的。（编不下去了，其实我没做完~有些内容已经是oc旧设啦~(=･ω･=)）
                 </p>
 
-                <!-- 核心操作按钮区 -->
                 <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 10px; align-items: center;">
-                    <!-- 在线游玩 (可以点) -->
                     <a href="game.html" class="btn-epic" style="padding: 12px 30px; color: #fff; border-color: var(--accent-blood); background: rgba(139,0,0,0.4); box-shadow: 0 0 20px rgba(204,0,0,0.4);">
                         <i class="fas fa-gamepad" style="margin-right: 8px;"></i> 在线游玩~
                     </a>
-                    
-                    <!-- Windows 版 (按不动) -->
                     <div class="social-btn" style="cursor: not-allowed; opacity: 0.5; padding: 12px 20px; border-color: #555; color: #999; margin-left: 10px;">
                         <i class="fab fa-windows"></i> Windows版
                         <span style="font-size: 0.75rem; color: var(--accent-gold); margin-left: 8px;">(想要下载请B站私信我)</span>
                     </div>
-
-                    <!-- 安卓 版 (按不动) -->
                     <div class="social-btn" style="cursor: not-allowed; opacity: 0.5; padding: 12px 20px; border-color: #555; color: #999;">
                         <i class="fab fa-android"></i> 安卓版
                         <span style="font-size: 0.75rem; color: var(--accent-gold); margin-left: 8px;">(想要下载请B站私信我)</span>
@@ -572,96 +529,76 @@
             </div>
         </div>
 
-        <!-- 🖼️ 游戏内容画廊区 -->
         <div class="reveal" style="max-width: 1000px; margin: 50px auto 0;">
             <h3 style="text-align: center; font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--accent-gold); letter-spacing: 3px; margin-bottom: 30px;">
                 <i class="fas fa-camera-retro" style="font-size: 1.2rem; margin-right: 10px;"></i> 实 机 画 面
             </h3>
             
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-                <!-- 截图 1 (如果你有真实的游戏截图，替换这里的 src 即可) -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/99ee05da135258c837c57cf21c89f25d449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 截图 2 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/f1ac8074fe3b08b311e701101076db8f449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 截图 3 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/285cbcf506b804d39d610fa8771b99f6449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 截图 4 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/e54cba165ec272d20cde6132145530d0449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 截图 5 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/9bc2db19235140e891a8d010d2307a17449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 截图 6 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/8f31d429f95d7c77b29d192a5a5eb460449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 截图 7 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/d11b95cbcf07b274be765e22d08bea5b449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 截图 8 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/df7daaa0e413a18da5298b6e36a2c77e449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 截图 9 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/0e803ba3cb54a782d6fe1497f00d0bdf449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
             </div>
         </div>
     </section>
-        <!-- 🎮 第二个游戏：Ren'Py 视觉小说展示区 -->
+
+    <!-- 🎮 第二个游戏：Ren'Py 视觉小说展示区 -->
     <section style="padding: 80px 5% 100px; position: relative; z-index: 1; background: radial-gradient(circle at center, rgba(201,160,99,0.08), transparent 70%); border-top: 1px solid rgba(139,0,0,0.2);">
         <h2 class="big-title reveal" style="margin-bottom: 40px;">Rotten Utopia</h2>
         
         <div class="reveal" style="max-width: 1000px; margin: 0 auto; background: rgba(8, 8, 10, 0.85); border: 1px solid var(--accent-blood); box-shadow: 0 0 40px rgba(201,160,99,0.2), inset 0 0 50px rgba(0,0,0,0.9); border-radius: 6px; display: flex; flex-wrap: wrap; overflow: hidden; position: relative;">
             
-            <!-- 左侧：Ren'Py 游戏封面 (你可以换成你游戏的封面图) -->
             <div style="flex: 1 1 400px; min-height: 350px; position: relative; border-right: 1px solid #333;">
-                <!-- 先用一张占位图，你可以换成游戏里带血的场景图 -->
                 <img src="https://i2.hdslb.com/bfs/new_dyn/72a28b68cddca1e0ef1dc2ab3fbad61f449174100.jpg" alt="Rotten Utopia 封面" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; filter: grayscale(60%) contrast(1.3) sepia(30%); opacity: 0.8;" loading="lazy" decoding="async">
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, transparent, rgba(8,8,10,0.9)); pointer-events: none;"></div>
             </div>
 
-            <!-- 右侧：游戏介绍与按钮区 -->
             <div style="flex: 1 1 500px; padding: 50px 40px; display: flex; flex-direction: column; justify-content: center; position: relative; z-index: 2;">
                 <h3 style="font-family: 'Cinzel', serif; font-size: 2.2rem; color: #c9a063; margin-bottom: 10px; letter-spacing: 3px; text-shadow: 0 0 15px rgba(139,0,0,0.5);">Rotten Utopia</h3>
                 
-                <!-- 游戏标签 -->
                 <div style="display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;">
                     <span style="padding: 4px 12px; background: rgba(201,160,99,0.1); border: 1px solid var(--accent-gold); color: #ddd; font-size: 0.8rem; border-radius: 2px; letter-spacing: 1px;">Ren'Py</span>
                     <span style="padding: 4px 12px; background: rgba(201,160,99,0.1); border: 1px solid var(--accent-gold); color: #ddd; font-size: 0.8rem; border-radius: 2px; letter-spacing: 1px;">视觉小说</span>
                     <span style="padding: 4px 12px; background: rgba(201,160,99,0.1); border: 1px solid var(--accent-gold); color: #ddd; font-size: 0.8rem; border-radius: 2px; letter-spacing: 1px;">微恐猎奇</span>
                 </div>
 
-                <!-- 游戏简介文案 (你可以自己在这里改字) -->
                 <p style="color: var(--text-muted); font-size: 1.05rem; line-height: 2; text-align: justify; margin-bottom: 35px;">
                       这是我两年前用Ren'Py制作的视觉小说，是我的究极黑历史，比前面那个黑历史还要黑历史的存在，慎玩。<br><br>
-                      游戏内容：失去记忆的主角在一个陌生的房子中醒来（怎么都是这个套路），在他的面前是一个可疑的粉发少女，少女称他们现在被封印在了这个奇怪的空间，需要一起合作破解封印离开这里······本应该是如此的，直到黄昏降临，粉发少女突然将一把匕首拥进他的腹部，将他杀死。然而，本应该死去的他却再度醒来，而亲手杀掉他的少女依旧笑眯眯地站在他的面前，仿佛一切从未发生······主角意识到自己或许进入了一个奇怪的循环，每到黄昏降临少女都会将他杀死······（依旧未完待续的大坑，依旧大部分旧设内容，欸嘿(๑˃̵ᴗ˂̵)و）”
+                      游戏内容：失去记忆的主角在一个陌生的房子中醒来（怎么都是这个套路），在他的面前是一个可疑的粉发少女，少女称他们现在被封印在了这个奇怪的空间，需要一起合作破解封印离开这里······本应该是如此的，直到黄昏降临，粉发少女突然将一把匕首拥进他的腹部，将他杀死。然而，本应该死去的他却再度醒来，而亲手杀掉他的少女依旧笑眯眯地站在他的面前，仿佛一切从未发生······主角意识到自己或许进入了一个奇怪的循环，每到黄昏降临少女都会将他杀死······（依旧未完待续的大坑，依旧大部分旧设内容，欸嘿(๑˃̵ᴗ˂̵)و）
                 </p>
 
-                <!-- 核心操作按钮区 -->
                 <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 10px; align-items: center;">
-                    <!-- 在线游玩 (可以点) -->
                     <a href="renpy.html" class="btn-epic" style="padding: 12px 30px; color: #fff; border-color: var(--accent-blood); background: rgba(139,0,0,0.4); box-shadow: 0 0 20px rgba(204,0,0,0.4);">
                         <i class="fas fa-gamepad" style="margin-right: 8px;"></i> 在线游玩~
                     </a>
-                    
-                    <!-- Windows 版 (按不动) -->
                     <div class="social-btn" style="cursor: not-allowed; opacity: 0.5; padding: 12px 20px; border-color: #555; color: #999; margin-left: 10px;">
                         <i class="fab fa-windows"></i> Windows版
                         <span style="font-size: 0.75rem; color: var(--accent-gold); margin-left: 8px;">(想要下载请B站私信我)</span>
                     </div>
-
-                    <!-- 安卓 版 (按不动) -->
                     <div class="social-btn" style="cursor: not-allowed; opacity: 0.5; padding: 12px 20px; border-color: #555; color: #999;">
                         <i class="fab fa-android"></i> 安卓版
                         <span style="font-size: 0.75rem; color: var(--accent-gold); margin-left: 8px;">(想要下载请B站私信我)</span>
@@ -670,61 +607,47 @@
             </div>
         </div>
 
-        <!-- 🖼️ 第二个游戏的实机画展区 -->
         <div class="reveal" style="max-width: 1000px; margin: 50px auto 0;">
             <h3 style="text-align: center; font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--accent-gold); letter-spacing: 3px; margin-bottom: 30px;">
                 <i class="fas fa-camera-retro" style="font-size: 1.2rem; margin-right: 10px;"></i> 实 机 画 面
             </h3>
             
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-                <!-- 视觉小说截图 1 (替换 src 链接) -->
-                <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
-                    <img src="https://i2.hdslb.com/bfs/new_dyn/72a28b68cddca1e0ef1dc2ab3fbad61f449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
-                </div>
-                <!-- 视觉小说截图 2 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/b32dc7f767e14c88752e34d479b4d3f0449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 视觉小说截图 3 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/e03c77e219e7c98160478850b61f9991449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 视觉小说截图 3 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/a6ba22c431610504d7c19316818c0abd449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 视觉小说截图 3 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/75e2eb88f47cbab9df68b683b530766b449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 视觉小说截图 3 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/668869509cb4e5fa4ae11e51bedfce2c449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 视觉小说截图 3 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/ccd512212bf8e6b7829d6eb5f57130ad449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 视觉小说截图 3 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/a907553ffee674068eb44d1b788d68aa449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                <!-- 视觉小说截图 3 -->
                 <div class="game-img-box" style="border: 1px solid #333; padding: 6px; background: #000; transition: all 0.3s; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);">
                     <img src="https://i2.hdslb.com/bfs/new_dyn/28231e2dd495c4822778d59286aecae0449174100.jpg" style="width: 100%; height: 200px; object-fit: cover; display: block; filter: grayscale(50%); transition: all 0.3s;" loading="lazy" decoding="async">
                 </div>
-                
             </div>
         </div>
-                <!-- 📜 游戏素材借物表 -->
+    </section>
+
+    <!-- 📜 游戏素材借物表 -->
     <section style="padding: 40px 5% 80px; position: relative; z-index: 1; text-align: center;">
         <details style="max-width: 800px; margin: 0 auto; background: rgba(8, 8, 10, 0.6); border: 1px dashed rgba(201, 160, 99, 0.4); border-radius: 4px; text-align: left;">
-            <!-- 点击展开的标题 -->
             <summary style="padding: 15px 20px; cursor: pointer; font-family: 'Cinzel', serif; color: var(--accent-gold); font-size: 1.1rem; letter-spacing: 2px; outline: none;">
                 ✟ 游戏企划 素材借物表 (点击展开) ✟
             </summary>
             
-            <!-- 展开后的内容 -->
             <div style="padding: 0 20px 20px 20px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.8;">
                 <p style="margin-bottom: 15px; color: #aaa;">* 本网站游戏使用的相关素材版权归原作者所有，在此鸣谢。</p>
                 <p style="color: #c9a063; font-weight: bold; margin-bottom: 5px;">游戏Rotten Utopia使用了音乐如下：</p>
@@ -733,23 +656,12 @@
                     CatasTrOphe | 作者：Tak_mfk<br>
                     <a href="https://youtube.com/@tak_mfk6101?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@tak_mfk6101</a>
                 </p>
-
                 <p style="color: #c9a063; font-weight: bold; margin-bottom: 5px;">【游戏内 BGM (按出现顺序)】</p>
-                
-                <p>1. 廃墟のアリス人形 | 作者：EigHt<br>
-                <a href="https://youtube.com/@eight_novel?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@eight_novel</a></p>
-                
-                <p>2. CatasTrOphe | 作者：Tak_mfk<br>
-                <a href="https://youtube.com/@tak_mfk6101?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@tak_mfk6101</a></p>
-                
-                <p>3. アンデッドパレード | 作者：EigHt<br>
-                <a href="https://youtube.com/@eight_novel?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@eight_novel</a></p>
-                
-                <p>4. 闇夜に輝くステンドグラス | 作者：EigHt<br>
-                <a href="https://youtube.com/@eight_novel?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@eight_novel</a></p>
-                
+                <p>1. 廃墟のアリス人形 | 作者：EigHt<br><a href="https://youtube.com/@eight_novel?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@eight_novel</a></p>
+                <p>2. CatasTrOphe | 作者：Tak_mfk<br><a href="https://youtube.com/@tak_mfk6101?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@tak_mfk6101</a></p>
+                <p>3. アンデッドパレード | 作者：EigHt<br><a href="https://youtube.com/@eight_novel?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@eight_novel</a></p>
+                <p>4. 闇夜に輝くステンドグラス | 作者：EigHt<br><a href="https://youtube.com/@eight_novel?feature=shared" target="_blank" style="color: var(--text-main); text-decoration: underline; font-size: 0.85rem;">https://youtube.com/@eight_novel</a></p>
                 <hr style="border: 0; border-top: 1px dashed #333; margin: 20px 0;">
-                
                 <p style="color: #c9a063; font-weight: bold; margin-bottom: 5px;">游戏Utopia使用了音乐如下：</p>
                 <p>部分 UI、音效及默认素材来自 <strong>RPG Maker MV 官方素材库</strong>。</p>
             </div>
@@ -757,324 +669,58 @@
     </section>
 
     <!-- 音乐播放器 & 回顶 -->
-    <audio id="bgm" loop preload="metadata"><source src="bgm.mp3" type="audio/mpeg"></audio>
+    <audio id="bgm" loop preload="auto"><source src="bgm.mp3" type="audio/mpeg"></audio>
     <button id="music-btn" title="播放/暂停音乐"><i class="fas fa-music"></i></button>
     <div id="music-toast" style="position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(10px);background:rgba(20,0,0,.92);border:1px solid #8b0000;color:#e8d9c5;font-size:13px;padding:10px 16px;border-radius:4px;z-index:99999;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;letter-spacing:1px;max-width:86vw;text-align:center;"></div>
     <button id="back-to-top" title="回到顶部"><i class="fas fa-chevron-up"></i></button>
-        <!-- ================= 赛博 APP 扩展坞 (游戏级展示区) ================= -->
+
+    <!-- ================= 赛博 APP 扩展坞 ================= -->
     <section style="padding: 80px 5% 40px; position: relative; z-index: 1; text-align: center; background: radial-gradient(circle at center, rgba(201,160,99,0.05), transparent 70%);">
         <h2 class="big-title reveal" style="margin-bottom: 50px;">✦ 自制的APP~ ✦</h2>
-        
-        <!-- APP 卡片容器 -->
         <div class="app-grid reveal">
-            
-            <!-- APP 1 卡片 -->
             <div class="app-card">
-                <!-- 顶部扫描线动画 -->
                 <div class="scanline"></div>
-                
-                <!-- 图标/封面区域 (替换 src 里的图片链接) -->
-                <div class="app-icon-box">
-                    <!-- 这里可以换成你 APP 的图标或者截图，暂时用个代码图标占位 -->
-                    <i class="fas fa-cube" style="font-size: 4rem; color: var(--accent-gold);"></i>
-                </div>
-                
-                <!-- 文字介绍区 -->
+                <div class="app-icon-box"><i class="fas fa-cube" style="font-size: 4rem; color: var(--accent-gold);"></i></div>
                 <h3 class="app-title">DoubleMemo(双面备忘录)</h3>
                 <p class="app-desc">“这是我搞的一个备忘录APP，代码由deepseek生成（我不会编程捏(｡◕‿◕｡)）。做这个APP单纯是因为我太容易忘记要干什么了，然后就根据我的需求整了一个备忘录来使用~”</p>
-                
-                <!-- 下载/进入按钮 -->
                 <a href="./apps/1.apk.1" download class="app-btn">
                     <i class="fas fa-download"></i> 获取安卓安装包
                 </a>
             </div>
-
-            <!-- APP 2 卡片 -->
             <div class="app-card">
                 <div class="scanline"></div>
-                
-                <div class="app-icon-box">
-                    <!-- 替换成第二个 APP 的图标 -->
-                    <i class="fas fa-ghost" style="font-size: 4rem; color: var(--accent-blood);"></i>
-                </div>
-                
+                <div class="app-icon-box"><i class="fas fa-ghost" style="font-size: 4rem; color: var(--accent-blood);"></i></div>
                 <h3 class="app-title">手机中毒模拟器</h3>
                 <p class="app-desc">“这是第二个 APP，制作它单纯是为了玩来的~也是deepseek生成的代码制作的~非常拉跨的一个小玩意，不介意的话可以做个消遣······”</p>
-                
                 <a href="./apps/2.apk.1" download class="app-btn">
                     <i class="fas fa-play"></i> 获取安卓安装包
                 </a>
             </div>
-
         </div>
     </section>
 
-    <!-- 给 APP 展示区写的专属 CSS (游戏风格) -->
-    <style>
-        .app-grid {
-            display: flex;
-            justify-content: center;
-            gap: 40px;
-            flex-wrap: wrap;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .app-card {
-            width: 320px;
-            background: rgba(10, 10, 14, 0.9);
-            border: 1px solid #333;
-            border-radius: 8px;
-            padding: 30px 20px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        /* 游戏卡牌悬停：发光 + 边框变色 + 微微浮起 */
-        .app-card:hover {
-            transform: translateY(-10px) scale(1.02);
-            border-color: var(--accent-gold);
-            box-shadow: 0 20px 50px rgba(201, 160, 99, 0.2), inset 0 0 30px rgba(201, 160, 99, 0.1);
-        }
-        
-        .app-card:nth-child(2):hover {
-            border-color: var(--accent-blood);
-            box-shadow: 0 20px 50px rgba(204, 0, 0, 0.2), inset 0 0 30px rgba(204, 0, 0, 0.1);
-        }
-
-        /* 赛博扫描线特效 */
-        .scanline {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
-        }
-        .app-card:hover .scanline {
-            opacity: 1;
-            animation: scanMove 2s linear infinite;
-        }
-        @keyframes scanMove {
-            0% { top: 0; }
-            100% { top: 100%; }
-        }
-
-        /* 图标底座 */
-        .app-icon-box {
-            width: 100px;
-            height: 100px;
-            border-radius: 12px;
-            background: #000;
-            border: 2px solid #222;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 20px;
-            transition: all 0.4s;
-        }
-        .app-card:hover .app-icon-box {
-            border-color: var(--accent-gold);
-            box-shadow: 0 0 20px rgba(201, 160, 99, 0.4);
-        }
-        .app-card:nth-child(2):hover .app-icon-box {
-            border-color: var(--accent-blood);
-            box-shadow: 0 0 20px rgba(204, 0, 0, 0.4);
-        }
-
-        .app-title {
-            font-family: 'Cinzel', serif;
-            font-size: 1.5rem;
-            color: var(--text-main);
-            margin-bottom: 10px;
-            letter-spacing: 2px;
-        }
-
-        .app-desc {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.6;
-            margin-bottom: 25px;
-            flex-grow: 1;
-        }
-
-        /* 游戏风格按钮 */
-        .app-btn {
-            display: inline-block;
-            width: 100%;
-            padding: 12px 0;
-            font-family: 'Noto Serif SC', serif;
-            font-size: 1rem;
-            font-weight: bold;
-            color: var(--accent-gold);
-            background: rgba(0,0,0,0.5);
-            border: 1px solid var(--accent-gold);
-            border-radius: 4px;
-            text-decoration: none;
-            letter-spacing: 2px;
-            transition: all 0.3s;
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
-        }
-
-        .app-btn::before {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(201,160,99,0.3), transparent);
-            transition: all 0.5s;
-            z-index: -1;
-        }
-
-        .app-btn:hover::before {
-            left: 100%;
-        }
-
-        .app-btn:hover {
-            color: #fff;
-            box-shadow: 0 0 15px rgba(201, 160, 99, 0.4);
-        }
-    </style>
-    <!-- ================= APP 扩展坞结束 ================= -->
     <!-- ================= 微信小程序终端 ================= -->
     <section style="padding: 20px 5% 60px; position: relative; z-index: 1; text-align: center;">
-        <!-- 终端外框 -->
         <div class="wechat-terminal reveal">
-            
-            <!-- 左侧：二维码区域 -->
             <div class="wechat-qr-box">
                 <div class="magic-ring"></div>
-                <!-- ⚠️ 注意：把下面 src 里面的链接换成你小程序码的图片链接 -->
                 <img src="https://i2.hdslb.com/bfs/new_dyn/cdfae7e482463ec05b063e0f47034b5c449174100.jpg" alt="我的微信小程序（已停止运营，待复活）" class="wechat-qr" loading="lazy" decoding="async">
             </div>
-
-            <!-- 右侧：文案区域 -->
             <div class="wechat-info">
                 <h3 style="font-family: 'Cinzel', serif; font-size: 1.8rem; color: var(--accent-gold); letter-spacing: 3px; margin-bottom: 15px;">
                     <i class="fab fa-weixin" style="color: #07c160; margin-right: 10px;"></i> 微信小程序
                 </h3>
-                
                 <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.8; text-align: left; margin-bottom: 20px;">
                     “这是我以前搞的一个微信小程序。<br>
                     现在已经停止运营，但是还是能够打开看的（虽然什么东西也没有，就是一个无聊的作品展示区），我以后可能会把它重新大整改一下继续使用，等待它的复活吧~”
                 </p>
-                
                 <div style="font-size: 0.85rem; color: var(--accent-blood); letter-spacing: 2px; font-weight: bold; text-align: left; border-left: 2px solid var(--accent-blood); padding-left: 10px;">
                     SYSTEM STATUS: ONLINE<br>
                     待复活的垃圾小程序一枚捏~(￣▽￣)~*
                 </div>
             </div>
-
         </div>
     </section>
-
-    <!-- 微信终端专属 CSS -->
-    <style>
-        .wechat-terminal {
-            max-width: 800px;
-            margin: 0 auto;
-            background: rgba(8, 8, 10, 0.85);
-            border: 1px solid rgba(201, 160, 99, 0.4);
-            border-radius: 8px;
-            padding: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 50px;
-            flex-wrap: wrap;
-            box-shadow: inset 0 0 50px rgba(0,0,0,0.9), 0 10px 30px rgba(0,0,0,0.8);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s ease;
-        }
-
-        .wechat-terminal:hover {
-            border-color: var(--accent-gold);
-            box-shadow: inset 0 0 50px rgba(201, 160, 99, 0.1), 0 15px 40px rgba(139, 0, 0, 0.3);
-        }
-
-        /* 二维码底座和旋转魔法阵 */
-        .wechat-qr-box {
-            width: 200px;
-            height: 200px;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 10px;
-            background: #000;
-            padding: 10px;
-            z-index: 1;
-        }
-
-        .magic-ring {
-            position: absolute;
-            top: -10px; left: -10px; right: -10px; bottom: -10px;
-            border: 1px dashed var(--accent-gold);
-            border-radius: 50%;
-            animation: spinRing 10s linear infinite;
-            pointer-events: none;
-            z-index: -1;
-        }
-        .magic-ring::before {
-            content: '';
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 110%; height: 110%;
-            border: 1px solid rgba(204, 0, 0, 0.3);
-            border-radius: 50%;
-            animation: spinRing 15s linear infinite reverse;
-        }
-
-        @keyframes spinRing { 100% { transform: rotate(360deg); } }
-
-        .wechat-qr {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 6px;
-            border: 2px solid #222;
-            transition: all 0.4s ease;
-            filter: grayscale(20%) contrast(1.1);
-        }
-
-        /* 悬停时二维码发光放大 */
-        .wechat-terminal:hover .wechat-qr {
-            transform: scale(1.05);
-            filter: grayscale(0%) contrast(1);
-            border-color: var(--accent-gold);
-            box-shadow: 0 0 20px rgba(201, 160, 99, 0.5);
-        }
-
-        /* 右侧文案 */
-        .wechat-info {
-            flex: 1;
-            min-width: 280px;
-            text-align: left;
-        }
-
-        /* 手机端适配 */
-        @media (max-width: 768px) {
-            .wechat-terminal { padding: 30px 20px; gap: 30px; flex-direction: column; text-align: center; }
-            .wechat-info { text-align: center; }
-            .wechat-info p, .wechat-info div { text-align: center !important; border-left: none !important; padding-left: 0 !important; }
-            .wechat-qr-box { width: 160px; height: 160px; }
-        }
-    </style>
-    <!-- ================= 微信小程序终端结束 ================= -->
-    <!-- ================= 哥特留言板 (强制暗黑防弹版) ================= -->
-    <!-- (下面保留你原来的留言板代码) -->
 
     <!-- 📊 访客计数器 -->
     <div style="text-align: center; margin: 40px 0 20px; position: relative; z-index: 2;">
@@ -1085,7 +731,6 @@
         </span>
     </div>
     
-    <!-- 引入不蒜子统计脚本 -->
     <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
     <!-- 底部版权声明 -->
@@ -1100,10 +745,9 @@
          整合式 JS 脚本
          ========================================= -->
     <script>
-        // 📱 检测是否为手机端 (放在这里最安全)
         const isMobile = window.innerWidth <= 768;
 
-        // 1. 进站加载动画关闭（兜底：不依赖 load 事件，避免外部字体/CDN 卡住导致永远停在加载页）
+        // 1. 进站加载动画关闭
         const hideLoadingScreen = () => {
             const loader = document.getElementById('loading-screen');
             if (loader) loader.classList.add('hidden');
@@ -1118,7 +762,7 @@
             'radial-gradient(circle at 30% 30%, #ff1a1a, #4a0000)', 'radial-gradient(circle at 30% 30%, #cc0000, #1a0000)',
             'radial-gradient(circle at 30% 30%, #8b0000, #2a0000)', 'radial-gradient(circle at 30% 30%, #660000, #0a0000)'
         ];
-        const petalCount = isMobile ? 30 : 150; // 手机30片，电脑150片
+        const petalCount = isMobile ? 30 : 150;
         const petalFragment = document.createDocumentFragment();
         for (let i = 0; i < petalCount; i++) {
             const petal = document.createElement('div');
@@ -1152,7 +796,7 @@
 
         // 4. 滚动渐入动画
         document.addEventListener('DOMContentLoaded', function() {
-            const elementsToReveal = document.querySelectorAll('.profile-card, .preview-card, .big-title');
+            const elementsToReveal = document.querySelectorAll('.profile-card, .preview-card, .big-title, .app-card, .wechat-terminal');
             elementsToReveal.forEach(el => el.classList.add('reveal'));
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
@@ -1162,7 +806,7 @@
             document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
         });
 
-        // 5. 音乐无缝续播（带加载/失败反馈，避免"点了没反应"）
+        // 5. 音乐无缝续播（带极致重试优化，解决卡顿）
         const bgm = document.getElementById('bgm');
         const musicBtn = document.getElementById('music-btn');
         const musicToast = document.getElementById('music-toast');
@@ -1186,13 +830,9 @@
         function setMusicState(state) {
             musicBtn.classList.toggle('playing', state === 'playing');
             musicBtn.style.color = state === 'playing' ? '#cc0000' : '#c9a063';
-            musicBtn.title = state === 'playing' ? '暂停音乐'
-                : state === 'loading' ? '音乐缓冲中…'
-                : state === 'error' ? '音乐加载失败，点击重试'
-                : '播放音乐';
+            musicBtn.title = state === 'playing' ? '暂停音乐' : state === 'loading' ? '音乐缓冲中…' : state === 'error' ? '音乐加载失败，点击重试' : '播放音乐';
             if (state === 'error') showMusicToast('音乐加载失败：确认 bgm.mp3 与页面在同一目录，或检查网络');
         }
-        // 元数据就绪后再恢复进度，避免 InvalidStateError 打断整个脚本块
         bgm.addEventListener('loadedmetadata', function () {
             const saved = parseFloat(store.get('bgmTime') || '0');
             if (saved > 0 && saved < bgm.duration) { try { bgm.currentTime = saved; } catch (e) {} }
@@ -1204,14 +844,22 @@
 
         let playWanted = store.get('bgmPlaying') === 'true';
         bgm.addEventListener('playing', function () {
-            playWanted = true;
-            musicError = false;
-            store.set('bgmPlaying', 'true');
-            setMusicState('playing');
+            playWanted = true; musicError = false; store.set('bgmPlaying', 'true'); setMusicState('playing');
         });
         bgm.addEventListener('pause', function () { if (!bgm.ended) setMusicState('paused'); });
         bgm.addEventListener('waiting', function () { if (!bgm.paused) setMusicState('loading'); });
-        bgm.addEventListener('stalled', function () { if (!bgm.paused) setMusicState('loading'); });
+        bgm.addEventListener('stalled', function () { 
+            if (!bgm.paused) {
+                setMusicState('loading'); 
+                // 🚀 卡顿时尝试重新加载并恢复播放
+                try {
+                    const curTime = bgm.currentTime;
+                    bgm.load();
+                    bgm.currentTime = curTime;
+                    if(playWanted) bgm.play().catch(()=>{});
+                } catch(e){}
+            } 
+        });
         bgm.addEventListener('canplay', function () { if (!bgm.paused) setMusicState('playing'); });
         bgm.addEventListener('error', function () { musicError = true; setMusicState('error'); });
 
@@ -1229,12 +877,11 @@
             }
         }
         musicBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleMusic(); });
-        // 原版行为：首次点击页面任意处就尝试播放
+        
         let hasClicked = false;
         document.addEventListener('click', function () {
             if (!hasClicked && bgm.paused) { hasClicked = true; toggleMusic(); }
         });
-        // 浏览器要求用户手势才能出声：首次交互时补一次续播
         function unlockMusic() {
             document.removeEventListener('pointerdown', unlockMusic);
             document.removeEventListener('keydown', unlockMusic);
@@ -1269,7 +916,7 @@
         });
         document.addEventListener('click', function() { contextMenu.style.display = 'none'; });
 
-        // 8. 全局 3D 视差 (仅在非手机端生效)
+        // 8. 全局 3D 视差
         if (!isMobile) {
             const CARD_SELECTOR = '.preview-card, .oc-card, .faction-card, .relation-card, .gallery-img-box';
             let parallaxQueued = false;
@@ -1308,7 +955,7 @@
             osc.type = 'triangle'; 
             osc.frequency.setValueAtTime(800, audioCtx.currentTime);
             osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
-            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime); // 音量调大
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
             gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
             osc.connect(gainNode); gainNode.connect(audioCtx.destination);
             osc.start(); osc.stop(audioCtx.currentTime + 0.15);
@@ -1332,15 +979,15 @@
             playClickSound();
         });
 
-        // 10. 夸张版鼠标暗夜流光拖尾 (仅在非手机端生效)
+        // 10. 夸张版鼠标暗夜流光拖尾
         if (!isMobile) {
-            const trailColors = ['rgba(255, 0, 0, 0.8)', 'rgba(212, 175, 55, 0.8)', 'rgba(106, 27, 154, 0.8)']; // 血红、暗金、幽紫
+            const trailColors = ['rgba(255, 0, 0, 0.8)', 'rgba(212, 175, 55, 0.8)', 'rgba(106, 27, 154, 0.8)'];
             let lastTrail = 0;
             document.addEventListener('mousemove', function(e) {
                 const now = performance.now();
-                if (now - lastTrail < 30) return; // 限帧：原来每个 mousemove 都建一个带阴影的 DOM
+                if (now - lastTrail < 30) return;
                 lastTrail = now;
-                if (Math.random() > 0.8) return; // 80%概率生成
+                if (Math.random() > 0.8) return;
                 const size = Math.random() * 15 + 5;
                 const trail = document.createElement('div');
                 trail.style.cssText = `
@@ -1365,72 +1012,48 @@
         });
         backToTopBtn.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
     </script>
-   <!-- 🧭 完美响应式侧边/底部导航 (终极完全体) -->
-<style>
-    /* 电脑端：悬浮在右侧 */
-    .moon-nav {
-        position: fixed !important;
-        right: 20px !important;
-        top: 50% !important;
-        transform: translateY(-50%) !important;
-        background: rgba(8, 8, 10, 0.95) !important;
-        border: 1px solid rgba(201, 160, 99, 0.4) !important;
-        border-radius: 8px !important;
-        padding: 15px 12px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 25px !important;
-        z-index: 99999 !important;
-        box-shadow: 0 0 20px rgba(0, 0, 0, 0.8) !important;
-        backdrop-filter: blur(10px) !important;
-    }
 
-    .moon-nav a {
-        color: #8a8a93 !important;
-        font-size: 1.3rem !important;
-        text-decoration: none !important;
-        text-align: center !important;
-        transition: all 0.3s !important;
-    }
-
-    .moon-nav a:hover, .moon-nav a.active {
-        color: #cc0000 !important;
-        text-shadow: 0 0 10px #cc0000 !important;
-    }
-
-    /* 手机端专属优化：变成底部横向悬浮条 */
-    @media (max-width: 768px) {
+    <!-- 🧭 完美响应式侧边/底部导航 -->
+    <style>
         .moon-nav {
-            right: 50% !important;
-            top: auto !important;
-            bottom: 20px !important;
-            transform: translateX(50%) !important;
-            flex-direction: row !important;
-            gap: 15px !important;
-            padding: 12px 18px !important;
-            border-radius: 50px !important;
-            width: max-content !important;
+            position: fixed !important; right: 20px !important; top: 50% !important;
+            transform: translateY(-50%) !important; background: rgba(8, 8, 10, 0.95) !important;
+            border: 1px solid rgba(201, 160, 99, 0.4) !important; border-radius: 8px !important;
+            padding: 15px 12px !important; display: flex !important; flex-direction: column !important;
+            gap: 25px !important; z-index: 99999 !important;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8) !important; backdrop-filter: blur(10px) !important;
         }
         .moon-nav a {
-            font-size: 1.1rem !important;
+            color: #8a8a93 !important; font-size: 1.3rem !important; text-decoration: none !important;
+            text-align: center !important; transition: all 0.3s !important;
         }
-    }
-</style>
+        .moon-nav a:hover, .moon-nav a.active {
+            color: #cc0000 !important; text-shadow: 0 0 10px #cc0000 !important;
+        }
+        @media (max-width: 768px) {
+            .moon-nav {
+                right: 50% !important; top: auto !important; bottom: 20px !important;
+                transform: translateX(50%) !important; flex-direction: row !important;
+                gap: 15px !important; padding: 12px 18px !important; border-radius: 50px !important;
+                width: max-content !important;
+            }
+            .moon-nav a { font-size: 1.1rem !important; }
+        }
+    </style>
 
-<div class="moon-nav">
-    <a href="index.html" title="主页"><i class="fas fa-cross"></i></a>
-    <a href="oc.html" title="OC 档案馆"><i class="fas fa-book-skull"></i></a>
-    <a href="world.html" title="世界观档案"><i class="fas fa-globe"></i></a>
-    <a href="timeline.html" title="回溯时间线"><i class="fas fa-hourglass-half"></i></a>
-    <!-- 新增的人物关系星图入口 -->
-    <a href="relationships.html" title="人物关系档案"><i class="fas fa-project-diagram"></i></a>
-    <a href="game.html" title="RPG 游戏"><i class="fas fa-gamepad"></i></a>
-    <a href="renpy.html" title="视觉小说"><i class="fas fa-book-open"></i></a>
-    <a href="videos.html" title="视频作品展示"><i class="fab fa-bilibili"></i></a>
-</div>
-    <!-- ================= Live2D 看板娘终极稳定版 ================= -->
+    <div class="moon-nav">
+        <a href="index.html" title="主页"><i class="fas fa-cross"></i></a>
+        <a href="oc.html" title="OC 档案馆"><i class="fas fa-book-skull"></i></a>
+        <a href="world.html" title="世界观档案"><i class="fas fa-globe"></i></a>
+        <a href="timeline.html" title="回溯时间线"><i class="fas fa-hourglass-half"></i></a>
+        <a href="relationships.html" title="人物关系档案"><i class="fas fa-project-diagram"></i></a>
+        <a href="game.html" title="RPG 游戏"><i class="fas fa-gamepad"></i></a>
+        <a href="renpy.html" title="视觉小说"><i class="fas fa-book-open"></i></a>
+        <a href="videos.html" title="视频作品展示"><i class="fab fa-bilibili"></i></a>
+    </div>
+
+    <!-- ================= Live2D 看板娘 ================= -->
     <script>
-      // 动态加载 oh-my-live2d，避免网络阻塞
       var l2dScript = document.createElement('script');
       l2dScript.src = 'https://cdn.jsdelivr.net/npm/oh-my-live2d@0.19.3/dist/index.min.js';
       l2dScript.onload = function() {
@@ -1449,10 +1072,9 @@
       document.head.appendChild(l2dScript);
     </script>
 
-    <!-- ================= 哥特留言板 (强制暗黑防弹版) ================= -->
+    <!-- ================= 哥特留言板 ================= -->
     <div class="giscus" style="max-width: 1000px; margin: 40px auto; padding: 0 20px; position: relative; z-index: 9999;"></div>
     <script>
-    // 留言板：滚动到附近才注入 giscus，首屏不再加载第三方 iframe
     (function () {
         var mount = document.querySelector('.giscus');
         if (!mount) return;
@@ -1490,173 +1112,199 @@
     </script>
 
     <!-- ================= 哥特赛博指令台 (全屏搜索面板) ================= -->
-<style>
-    /* 遮罩层和搜索面板 */
-    .cmd-overlay {
-        position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-        background: rgba(3, 3, 4, 0.85); backdrop-filter: blur(8px);
-        z-index: 9999999; display: none; justify-content: center; align-items: flex-start;
-        padding-top: 15vh; opacity: 0; transition: opacity 0.3s ease;
-    }
-    .cmd-overlay.active { display: flex; opacity: 1; }
-    
-    .cmd-box {
-        width: 90%; max-width: 600px; background: #0a0a0e;
-        border: 1px solid var(--accent-gold); border-radius: 6px;
-        box-shadow: 0 0 50px rgba(139, 0, 0, 0.4), inset 0 0 20px rgba(0,0,0,0.9);
-        transform: translateY(-20px); transition: transform 0.3s ease;
-        position: relative; overflow: hidden;
-    }
-    .cmd-box::before {
-        content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
-        background: linear-gradient(90deg, transparent, var(--accent-blood), transparent);
-    }
-    .cmd-overlay.active .cmd-box { transform: translateY(0); }
+    <style>
+        .cmd-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(3, 3, 4, 0.85); backdrop-filter: blur(8px);
+            z-index: 9999999; display: none; justify-content: center; align-items: flex-start;
+            padding-top: 15vh; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .cmd-overlay.active { display: flex; opacity: 1; }
+        .cmd-box {
+            width: 90%; max-width: 600px; background: #0a0a0e;
+            border: 1px solid var(--accent-gold); border-radius: 6px;
+            box-shadow: 0 0 50px rgba(139, 0, 0, 0.4), inset 0 0 20px rgba(0,0,0,0.9);
+            transform: translateY(-20px); transition: transform 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+        .cmd-box::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-blood), transparent);
+        }
+        .cmd-overlay.active .cmd-box { transform: translateY(0); }
+        .cmd-input {
+            width: 100%; background: transparent; border: none; border-bottom: 1px solid #333;
+            padding: 20px 25px; font-size: 1.2rem; color: #fff; font-family: 'Noto Serif SC', serif;
+            outline: none; letter-spacing: 2px;
+        }
+        .cmd-input::placeholder { color: #555; }
+        .cmd-results { max-height: 350px; overflow-y: auto; padding: 10px 0; }
+        .cmd-results::-webkit-scrollbar { width: 6px; }
+        .cmd-results::-webkit-scrollbar-thumb { background: var(--accent-crimson); border-radius: 3px; }
+        .cmd-item {
+            padding: 12px 25px; display: flex; align-items: center; gap: 15px;
+            color: #aaa; text-decoration: none; font-size: 1rem; transition: all 0.2s;
+            cursor: pointer; border-left: 3px solid transparent;
+        }
+        .cmd-item i { font-size: 1.2rem; width: 20px; text-align: center; color: var(--accent-gold); }
+        .cmd-item:hover, .cmd-item.selected {
+            background: rgba(139, 0, 0, 0.15); border-left-color: var(--accent-blood); color: #fff;
+        }
+        .cmd-item .cmd-desc { font-size: 0.8rem; color: #666; margin-left: auto; }
+        
+        /* App区域样式整合 */
+        .app-grid { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto; }
+        .app-card { width: 320px; background: rgba(10, 10, 14, 0.9); border: 1px solid #333; border-radius: 8px; padding: 30px 20px; position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 10px 30px rgba(0,0,0,0.8); display: flex; flex-direction: column; align-items: center; }
+        .app-card:hover { transform: translateY(-10px) scale(1.02); border-color: var(--accent-gold); box-shadow: 0 20px 50px rgba(201, 160, 99, 0.2), inset 0 0 30px rgba(201, 160, 99, 0.1); }
+        .app-card:nth-child(2):hover { border-color: var(--accent-blood); box-shadow: 0 20px 50px rgba(204, 0, 0, 0.2), inset 0 0 30px rgba(204, 0, 0, 0.1); }
+        .scanline { position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: rgba(255, 255, 255, 0.1); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+        .app-card:hover .scanline { opacity: 1; animation: scanMove 2s linear infinite; }
+        @keyframes scanMove { 0% { top: 0; } 100% { top: 100%; } }
+        .app-icon-box { width: 100px; height: 100px; border-radius: 12px; background: #000; border: 2px solid #222; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; transition: all 0.4s; }
+        .app-card:hover .app-icon-box { border-color: var(--accent-gold); box-shadow: 0 0 20px rgba(201, 160, 99, 0.4); }
+        .app-card:nth-child(2):hover .app-icon-box { border-color: var(--accent-blood); box-shadow: 0 0 20px rgba(204, 0, 0, 0.4); }
+        .app-title { font-family: 'Cinzel', serif; font-size: 1.5rem; color: var(--text-main); margin-bottom: 10px; letter-spacing: 2px; }
+        .app-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 25px; flex-grow: 1; }
+        .app-btn { display: inline-block; width: 100%; padding: 12px 0; font-family: 'Noto Serif SC', serif; font-size: 1rem; font-weight: bold; color: var(--accent-gold); background: rgba(0,0,0,0.5); border: 1px solid var(--accent-gold); border-radius: 4px; text-decoration: none; letter-spacing: 2px; transition: all 0.3s; position: relative; overflow: hidden; z-index: 1; }
+        .app-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(201,160,99,0.3), transparent); transition: all 0.5s; z-index: -1; }
+        .app-btn:hover::before { left: 100%; }
+        .app-btn:hover { color: #fff; box-shadow: 0 0 15px rgba(201, 160, 99, 0.4); }
 
-    .cmd-input {
-        width: 100%; background: transparent; border: none; border-bottom: 1px solid #333;
-        padding: 20px 25px; font-size: 1.2rem; color: #fff; font-family: 'Noto Serif SC', serif;
-        outline: none; letter-spacing: 2px;
-    }
-    .cmd-input::placeholder { color: #555; }
-    
-    .cmd-results { max-height: 350px; overflow-y: auto; padding: 10px 0; }
-    .cmd-results::-webkit-scrollbar { width: 6px; }
-    .cmd-results::-webkit-scrollbar-thumb { background: var(--accent-crimson); border-radius: 3px; }
+        /* 微信区域样式整合 */
+        .wechat-terminal { max-width: 800px; margin: 0 auto; background: rgba(8, 8, 10, 0.85); border: 1px solid rgba(201, 160, 99, 0.4); border-radius: 8px; padding: 40px; display: flex; align-items: center; justify-content: center; gap: 50px; flex-wrap: wrap; box-shadow: inset 0 0 50px rgba(0,0,0,0.9), 0 10px 30px rgba(0,0,0,0.8); position: relative; overflow: hidden; transition: all 0.4s ease; }
+        .wechat-terminal:hover { border-color: var(--accent-gold); box-shadow: inset 0 0 50px rgba(201, 160, 99, 0.1), 0 15px 40px rgba(139, 0, 0, 0.3); }
+        .wechat-qr-box { width: 200px; height: 200px; position: relative; display: flex; justify-content: center; align-items: center; border-radius: 10px; background: #000; padding: 10px; z-index: 1; }
+        .magic-ring { position: absolute; top: -10px; left: -10px; right: -10px; bottom: -10px; border: 1px dashed var(--accent-gold); border-radius: 50%; animation: spinRing 10s linear infinite; pointer-events: none; z-index: -1; }
+        .magic-ring::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 110%; height: 110%; border: 1px solid rgba(204, 0, 0, 0.3); border-radius: 50%; animation: spinRing 15s linear infinite reverse; }
+        @keyframes spinRing { 100% { transform: rotate(360deg); } }
+        .wechat-qr { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; border: 2px solid #222; transition: all 0.4s ease; filter: grayscale(20%) contrast(1.1); }
+        .wechat-terminal:hover .wechat-qr { transform: scale(1.05); filter: grayscale(0%) contrast(1); border-color: var(--accent-gold); box-shadow: 0 0 20px rgba(201, 160, 99, 0.5); }
+        .wechat-info { flex: 1; min-width: 280px; text-align: left; }
+        @media (max-width: 768px) {
+            .wechat-terminal { padding: 30px 20px; gap: 30px; flex-direction: column; text-align: center; }
+            .wechat-info { text-align: center; }
+            .wechat-info p, .wechat-info div { text-align: center !important; border-left: none !important; padding-left: 0 !important; }
+            .wechat-qr-box { width: 160px; height: 160px; }
+        }
+    </style>
 
-    .cmd-item {
-        padding: 12px 25px; display: flex; align-items: center; gap: 15px;
-        color: #aaa; text-decoration: none; font-size: 1rem; transition: all 0.2s;
-        cursor: pointer; border-left: 3px solid transparent;
-    }
-    .cmd-item i { font-size: 1.2rem; width: 20px; text-align: center; color: var(--accent-gold); }
-    .cmd-item:hover, .cmd-item.selected {
-        background: rgba(139, 0, 0, 0.15); border-left-color: var(--accent-blood); color: #fff;
-    }
-    .cmd-item .cmd-desc { font-size: 0.8rem; color: #666; margin-left: auto; }
-</style>
-
-<div class="cmd-overlay" id="cmdOverlay">
-    <div class="cmd-box">
-        <input type="text" class="cmd-input" id="cmdInput" placeholder="输入指令或页面名称 (例如: oc, 游戏, 视频)..." autocomplete="off">
-        <div class="cmd-results" id="cmdResults"></div>
+    <div class="cmd-overlay" id="cmdOverlay">
+        <div class="cmd-box">
+            <input type="text" class="cmd-input" id="cmdInput" placeholder="输入指令或页面名称 (例如: oc, 游戏, 视频)..." autocomplete="off">
+            <div class="cmd-results" id="cmdResults"></div>
+        </div>
     </div>
-</div>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const overlay = document.getElementById('cmdOverlay');
-    const input = document.getElementById('cmdInput');
-    const resultsContainer = document.getElementById('cmdResults');
-    const openBtn = document.getElementById('heroSearchBtn'); // 指向首屏的搜索框
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const overlay = document.getElementById('cmdOverlay');
+        const input = document.getElementById('cmdInput');
+        const resultsContainer = document.getElementById('cmdResults');
+        const openBtn = document.getElementById('heroSearchBtn'); 
 
-    // 🔮 全站数据库
-    const siteData = [
-        { title: "主页 / 首页", path: "index.html", icon: "fa-cross", desc: "月翼smile的赛博基地" },
-        { title: "OC 档案馆", path: "oc.html", icon: "fa-book-skull", desc: "全站核心档案" },
-        { title: "世界观档案", path: "world.html", icon: "fa-globe", desc: "关键词" },
-        { title: "回溯时间线", path: "timeline.html", icon: "fa-hourglass-half", desc: "时间线" },
-        { title: "人物关系档案", path: "relationships.html", icon: "fa-project-diagram", desc: "Vis.js 星图" },
-        { title: "RPG 游戏 - Utopia", path: "game.html", icon: "fa-gamepad", desc: "在线游玩" },
-        { title: "视觉小说 - Rotten Utopia", path: "renpy.html", icon: "fa-book-open", desc: "在线游玩" },
-        { title: "视频作品展示", path: "videos.html", icon: "fa-bilibili", desc: "视频作品展示" }
-    ];
+        const siteData = [
+            { title: "主页 / 首页", path: "index.html", icon: "fa-cross", desc: "月翼smile的赛博基地" },
+            { title: "OC 档案馆", path: "oc.html", icon: "fa-book-skull", desc: "全站核心档案" },
+            { title: "世界观档案", path: "world.html", icon: "fa-globe", desc: "阵营与设定" },
+            { title: "回溯时间线", path: "timeline.html", icon: "fa-hourglass-half", desc: "编年史" },
+            { title: "人物关系档案", path: "relationships.html", icon: "fa-project-diagram", desc: "Vis.js 星图" },
+            { title: "RPG 游戏 - Utopia", path: "game.html", icon: "fa-gamepad", desc: "在线游玩" },
+            { title: "视觉小说 - Rotten Utopia", path: "renpy.html", icon: "fa-book-open", desc: "在线游玩" },
+            { title: "影像圣殿 (B站)", path: "videos.html", icon: "fa-bilibili", desc: "视频作品展示" }
+        ];
 
-    let filteredData = [...siteData];
-    let selectedIndex = 0;
+        let filteredData = [...siteData];
+        let selectedIndex = 0;
 
-    function openCmd() {
-        overlay.classList.add('active');
-        input.value = '';
-        filterResults('');
-        setTimeout(() => input.focus(), 100);
-    }
-
-    function closeCmd() {
-        overlay.classList.remove('active');
-        input.blur();
-    }
-
-    function renderResults() {
-        resultsContainer.innerHTML = '';
-        if (filteredData.length === 0) {
-            resultsContainer.innerHTML = '<div style="padding: 20px; text-align: center; color: #555;">未找到相关结果...</div>';
-            return;
+        function openCmd() {
+            overlay.classList.add('active');
+            input.value = '';
+            filterResults('');
+            setTimeout(() => input.focus(), 100);
         }
-        
-        filteredData.forEach((item, index) => {
-            const a = document.createElement('a');
-            a.href = item.path;
-            a.className = `cmd-item ${index === selectedIndex ? 'selected' : ''}`;
+
+        function closeCmd() {
+            overlay.classList.remove('active');
+            input.blur();
+        }
+
+        function renderResults() {
+            resultsContainer.innerHTML = '';
+            if (filteredData.length === 0) {
+                resultsContainer.innerHTML = '<div style="padding: 20px; text-align: center; color: #555;">未找到相关结果...</div>';
+                return;
+            }
             
-            if (!item.path.startsWith('http')) {
-                a.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const transition = document.getElementById('page-transition');
-                    if (transition) {
-                        transition.classList.add('active');
-                        setTimeout(() => { window.location.href = item.path; }, 800);
-                    } else {
-                        window.location.href = item.path;
-                    }
-                });
-            }
+            filteredData.forEach((item, index) => {
+                const a = document.createElement('a');
+                a.href = item.path;
+                a.className = `cmd-item ${index === selectedIndex ? 'selected' : ''}`;
+                
+                if (!item.path.startsWith('http')) {
+                    a.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const transition = document.getElementById('page-transition');
+                        if (transition) {
+                            transition.classList.add('active');
+                            setTimeout(() => { window.location.href = item.path; }, 800);
+                        } else {
+                            window.location.href = item.path;
+                        }
+                    });
+                }
 
-            a.innerHTML = `
-                <i class="fas ${item.icon}"></i>
-                <span>${item.title}</span>
-                <span class="cmd-desc">${item.desc}</span>
-            `;
-            resultsContainer.appendChild(a);
-        });
-    }
-
-    function filterResults(query) {
-        query = query.toLowerCase();
-        filteredData = siteData.filter(item => 
-            item.title.toLowerCase().includes(query) || 
-            item.desc.toLowerCase().includes(query) ||
-            item.path.toLowerCase().includes(query)
-        );
-        selectedIndex = 0;
-        renderResults();
-    }
-
-    // 点击首屏搜索框打开
-    if(openBtn) {
-        openBtn.addEventListener('click', openCmd);
-    }
-
-    // 键盘监听
-    document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-            e.preventDefault();
-            overlay.classList.contains('active') ? closeCmd() : openCmd();
+                a.innerHTML = `
+                    <i class="fas ${item.icon}"></i>
+                    <span>${item.title}</span>
+                    <span class="cmd-desc">${item.desc}</span>
+                `;
+                resultsContainer.appendChild(a);
+            });
         }
-        
-        if (overlay.classList.contains('active')) {
-            if (e.key === 'Escape') closeCmd();
-            if (e.key === 'ArrowDown') {
+
+        function filterResults(query) {
+            query = query.toLowerCase();
+            filteredData = siteData.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                item.desc.toLowerCase().includes(query) ||
+                item.path.toLowerCase().includes(query)
+            );
+            selectedIndex = 0;
+            renderResults();
+        }
+
+        if(openBtn) {
+            openBtn.addEventListener('click', openCmd);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
                 e.preventDefault();
-                if (selectedIndex < filteredData.length - 1) { selectedIndex++; renderResults(); }
+                overlay.classList.contains('active') ? closeCmd() : openCmd();
             }
-            if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                if (selectedIndex > 0) { selectedIndex--; renderResults(); }
-            }
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                if (filteredData[selectedIndex]) {
-                    document.querySelectorAll('.cmd-item')[selectedIndex].click();
+            
+            if (overlay.classList.contains('active')) {
+                if (e.key === 'Escape') closeCmd();
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (selectedIndex < filteredData.length - 1) { selectedIndex++; renderResults(); }
+                }
+                if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (selectedIndex > 0) { selectedIndex--; renderResults(); }
+                }
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (filteredData[selectedIndex]) {
+                        document.querySelectorAll('.cmd-item')[selectedIndex].click();
+                    }
                 }
             }
-        }
-    });
+        });
 
-    input.addEventListener('input', (e) => { filterResults(e.target.value); });
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCmd(); });
-});
-</script>
-<!-- ================= 哥特赛博指令台结束 ================= -->
+        input.addEventListener('input', (e) => { filterResults(e.target.value); });
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) closeCmd(); });
+    });
+    </script>
 </body>
 </html>
