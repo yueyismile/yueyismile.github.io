@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OC 关系档案 | 月翼smile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Noto+Serif+SC:wght@300;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #040405; --bg-card: rgba(8, 8, 10, 0.95);
+            --text-main: #e8e8eb; --text-muted: #8a8a93;
+            --accent-gold: #c9a063; --accent-crimson: #8b0000; --accent-blood: #cc0000;
+        }
+        img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: auto !important; min-height: 100vh; max-width: 100vw; overflow-x: hidden; }
+        body {
+            background-color: var(--bg-dark); color: var(--text-main);
+            font-family: 'Noto Serif SC', serif; cursor: crosshair;
+            background-image:
+                url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 25 C60 35, 70 45, 50 65 C30 45, 40 35, 50 25 Z M50 65 C60 75, 70 85, 50 95 C30 85, 40 75, 50 65 Z M25 50 C35 60, 45 70, 50 65 C40 55, 35 45, 25 50 Z M75 50 C65 60, 55 70, 50 65 C60 55, 65 45, 75 50 Z" fill="none" stroke="rgba(201,160,99,0.04)" stroke-width="1"/></svg>'),
+                radial-gradient(circle at 50% 0%, rgba(139, 0, 0, 0.2), transparent 60%);
+            background-size: 100px 100px, 100% 100%; background-attachment: fixed;
+        }
+        .page-border { position: fixed; top: 15px; left: 15px; right: 15px; bottom: 15px; border: 1px solid rgba(201, 160, 99, 0.15); pointer-events: none; z-index: 999; }
+
+        .nav-bar { text-align: center; padding: 40px 0; position: relative; z-index: 10; display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+        .back-btn { color: var(--text-muted); text-decoration: none; font-size: 1.1rem; letter-spacing: 2px; transition: all 0.3s; border-bottom: 1px solid transparent; }
+        .back-btn:hover { color: var(--accent-blood); border-bottom-color: var(--accent-blood); text-shadow: 0 0 10px var(--accent-blood); }
+
+        .page-title { text-align: center; font-family: 'Cinzel', serif; font-size: 3.2rem; color: var(--text-main); letter-spacing: 8px; margin-bottom: 18px; text-shadow: 0 0 30px rgba(139, 0, 0, 0.6); }
+        .page-sub { text-align: center; color: var(--text-muted); font-size: .85rem; letter-spacing: 5px; margin-bottom: 50px; }
+        .page-sub b { color: var(--accent-crimson); font-weight: 400; }
+
+        /* 筛选 */
+        .rel-toolbar { text-align: center; margin-bottom: 45px; padding: 0 5%; position: relative; z-index: 2; }
+        .rel-chip {
+            display: inline-block; padding: 7px 18px; margin: 4px; cursor: pointer;
+            border: 1px solid rgba(201, 160, 99, 0.3); background: transparent;
+            color: var(--text-muted); font-family: 'Noto Serif SC', serif; font-size: .82rem; letter-spacing: 2px;
+            transition: all 0.3s ease;
+        }
+        .rel-chip:hover { color: var(--accent-gold); border-color: var(--accent-gold); }
+        .rel-chip.active { color: #fff; border-color: var(--accent-blood); background: rgba(139, 0, 0, 0.35); box-shadow: 0 0 18px rgba(204, 0, 0, 0.35); }
+
+        /* 关系卡 */
+        .rel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 42px; max-width: 1200px; margin: 0 auto 100px; padding: 0 5%; position: relative; z-index: 1; }
+        .rel-card {
+            background: #000; border: 1px solid rgba(201, 160, 99, 0.4); padding: 10px;
+            cursor: pointer; transition: all 0.5s ease; position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8); animation: breathGlow 4s infinite ease-in-out;
+        }
+        .rel-card:hover { transform: translateY(-8px); border-color: var(--accent-blood); box-shadow: 0 20px 45px rgba(204, 0, 0, 0.35); }
+        .rel-pair { display: flex; position: relative; border: 1px solid #333; overflow: hidden; background: #050505; }
+        .rel-half { width: 50%; aspect-ratio: 3/4; overflow: hidden; position: relative; }
+        .rel-half img { width: 100%; height: 100%; object-fit: cover; opacity: 0.65; filter: grayscale(70%) contrast(1.15); transition: all 0.6s ease; }
+        .rel-card:hover .rel-half img { opacity: 1; filter: grayscale(0%) contrast(1); transform: scale(1.05); }
+        .rel-half:first-child { border-right: 1px solid #222; }
+        .rel-x {
+            position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+            font-family: 'Cinzel', serif; font-size: 2rem; color: var(--accent-blood);
+            text-shadow: 0 0 12px #000, 0 0 6px #000; z-index: 3; pointer-events: none;
+        }
+        .rel-card.locked .rel-half img { opacity: 0.25; filter: grayscale(100%) blur(2px); }
+        .rel-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(201,160,99,.55); font-size: 1.6rem; z-index: 4; }
+
+        .rel-label { text-align: center; padding: 16px 8px 8px; }
+        .rel-label h3 { font-family: 'Cinzel', serif; color: var(--accent-gold); font-size: 1.15rem; letter-spacing: 2px; margin-bottom: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rel-label p { color: var(--text-muted); font-size: .78rem; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rel-label .rel-tag { display: inline-block; margin-top: 10px; font-size: .7rem; letter-spacing: 2px; color: var(--accent-crimson); border-top: 1px solid #222; padding-top: 9px; width: 80%; }
+
+        /* 弹窗（沿用 OC 档案的样式） */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(20px);
+            z-index: 1000; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content {
+            background: var(--bg-card); border: 1px solid var(--accent-gold);
+            width: 95%; max-width: 1300px; max-height: 90vh;
+            position: relative; overflow-y: auto;
+            box-shadow: inset 0 0 100px rgba(139, 0, 0, 0.1), 0 0 50px rgba(0, 0, 0, 0.9);
+            transform: scale(0.95) translateY(20px); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; animation: breathGlow 4s infinite ease-in-out;
+        }
+        .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
+        .modal-content::-webkit-scrollbar { width: 8px; }
+        .modal-content::-webkit-scrollbar-thumb { background: var(--accent-blood); border-radius: 4px; }
+        .modal-content::-webkit-scrollbar-track { background: #000; }
+
+        .close-btn { position: sticky; top: 20px; float: right; margin-right: 20px; font-size: 1.5rem; color: #fff; cursor: pointer; z-index: 100; background: rgba(139, 0, 0, 0.6); width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: all 0.3s; border: 1px solid var(--accent-gold); backdrop-filter: blur(5px); }
+        .close-btn:hover { color: var(--accent-blood); background: #000; transform: rotate(90deg); }
+
+        .modal-header { text-align: center; padding: 50px 20px 30px; border-bottom: 1px solid #222; background: radial-gradient(circle at top, rgba(139,0,0,0.2), transparent); }
+        .modal-name { font-family: 'Cinzel', serif; font-size: 2.9rem; color: var(--accent-gold); letter-spacing: 4px; margin-bottom: 10px; }
+        .modal-subtitle { font-size: 1.1rem; color: var(--accent-blood); letter-spacing: 3px; }
+
+        .modal-main { display: flex; padding: 50px; gap: 50px; border-bottom: 1px solid #222; }
+        .modal-left { width: 45%; position: relative; }
+        .rel-modal-pair { display: flex; gap: 10px; }
+        .rel-modal-pair > div { width: 50%; position: relative; }
+        .rel-modal-pair img { width: 100%; border: 1px solid #444; padding: 8px; background: #000; box-shadow: 0 15px 40px rgba(0,0,0,0.8); display: block; }
+
+        .modal-right { width: 55%; display: flex; flex-direction: column; justify-content: center; }
+        .stats-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; color: var(--text-muted); font-size: 1rem; }
+        .stats-table th, .stats-table td { padding: 12px 10px; border-bottom: 1px dashed #333; }
+        .stats-table th { color: var(--accent-gold); font-weight: 600; width: 30%; font-family: 'Cinzel', serif; letter-spacing: 2px; text-align: left; }
+        .stats-table td { text-align: left; }
+
+        .story-title { font-family: 'Cinzel', serif; font-size: 1.4rem; color: var(--text-main); margin-bottom: 15px; display: flex; align-items: center; gap: 15px; letter-spacing: 2px; }
+        .story-title::after { content: ''; flex-grow: 1; height: 1px; background: linear-gradient(90deg, var(--accent-crimson), transparent); }
+        .modal-story { line-height: 2.2; color: var(--text-muted); font-size: 1rem; text-align: justify; border-left: 2px solid var(--accent-crimson); padding-left: 20px; white-space: pre-line; }
+
+        .modal-gallery { padding: 60px 40px; background: rgba(0,0,0,0.4); }
+        .gallery-heading { text-align: center; font-family: 'Cinzel', serif; font-size: 2rem; color: var(--accent-gold); margin-bottom: 50px; letter-spacing: 8px; text-shadow: 0 0 15px rgba(201,160,99,0.4); }
+        .gallery-images { display: flex; flex-direction: column; gap: 50px; align-items: center; }
+        .gallery-img-box { width: 100%; max-width: 1000px; background: #000; border: 1px solid #333; padding: 12px; position: relative; transition: all 0.5s ease; box-shadow: 0 15px 40px rgba(0,0,0,0.8); }
+        .gallery-img-box img { width: 100%; height: auto; display: block; filter: brightness(0.9); transition: all 0.6s; }
+        .gallery-img-box:hover { border-color: var(--accent-blood); box-shadow: 0 0 40px rgba(139, 0, 0, 0.6); }
+
+        /* 花瓣 */
+        .petals-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 50; overflow: hidden; }
+        .petal { position: absolute; border-radius: 100% 0% 100% 0% / 100% 0% 100% 0%; opacity: 0; box-shadow: 0 0 15px rgba(204, 0, 0, 0.4); animation: fall linear infinite, sway ease-in-out infinite alternate; }
+        @keyframes fall { 0% { top: -10vh; opacity: 0; transform: scale(0.8); } 10% { opacity: 0.9; } 90% { opacity: 0.9; } 100% { top: 110vh; opacity: 0; transform: scale(1.2); } }
+        @keyframes sway { 0% { transform: translateX(-20px) rotate(0deg); } 100% { transform: translateX(20px) rotate(360deg); } }
+
+        @keyframes breathGlow { 0% { box-shadow: 0 0 10px rgba(139, 0, 0, 0.3); } 50% { box-shadow: 0 0 25px rgba(204, 0, 0, 0.7); } 100% { box-shadow: 0 0 10px rgba(139, 0, 0, 0.3); } }
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        #music-btn, #back-to-top { position: fixed; right: 40px; width: 50px; height: 50px; border-radius: 50%; background: rgba(8, 8, 10, 0.9); border: 1px solid #c9a063; color: #c9a063; font-size: 1.2rem; cursor: pointer; z-index: 9999; transition: all 0.3s ease; box-shadow: 0 0 15px rgba(139, 0, 0, 0.5); display: flex; justify-content: center; align-items: center; }
+        #music-btn { bottom: 40px; } #back-to-top { bottom: 110px; opacity: 0; pointer-events: none; border-style: dashed; }
+        #back-to-top.show { opacity: 1; pointer-events: all; }
+        #back-to-top:hover { background: var(--accent-crimson); color: #fff; border-style: solid; transform: rotate(360deg) scale(1.1); }
+        #music-btn:hover { background: #8b0000; color: #fff; }
+        #music-btn.playing i { animation: spin 3s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #page-transition { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #030304; z-index: 99999999; pointer-events: none; opacity: 0; transition: opacity 0.6s ease; display: flex; justify-content: center; align-items: center; }
+        #page-transition.active { opacity: 1; pointer-events: all; }
+        .gothic-clock-loader { width: 100px; height: 100px; border: 2px solid #c9a063; border-radius: 50%; position: relative; box-shadow: 0 0 30px rgba(139, 0, 0, 0.5); opacity: 0; transform: scale(0.5); transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        #page-transition.active .gothic-clock-loader { opacity: 1; transform: scale(1); }
+        .gothic-clock-loader::before { content: ''; position: absolute; top: 5px; left: 5px; right: 5px; bottom: 5px; border-radius: 50%; border: 1px dashed #8b0000; animation: spin 4s linear infinite; }
+        .clock-hand-loader { position: absolute; bottom: 50%; left: 50%; transform-origin: bottom center; background: #c9a063; border-radius: 4px; }
+        .hand-hour { width: 4px; height: 25px; margin-left: -2px; animation: spin 3s linear infinite; }
+        .hand-minute { width: 2px; height: 35px; margin-left: -1px; animation: spin 1s linear infinite; }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #040405; border-left: 1px solid #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, var(--accent-crimson), var(--accent-blood)); border-radius: 5px; border: 1px solid var(--accent-gold); }
+
+        /* 悬浮导航 */
+        .moon-nav {
+            position: fixed !important; right: 20px !important; top: 50% !important;
+            transform: translateY(-50%) !important; background: rgba(8, 8, 10, 0.95) !important;
+            border: 1px solid rgba(201, 160, 99, 0.4) !important; border-radius: 8px !important;
+            padding: 15px 12px !important; display: flex !important; flex-direction: column !important;
+            gap: 25px !important; z-index: 99999 !important; box-shadow: 0 0 20px rgba(0, 0, 0, 0.8) !important;
+            backdrop-filter: blur(10px) !important;
+        }
+        .moon-nav a { color: #8a8a93 !important; font-size: 1.3rem !important; text-decoration: none !important; text-align: center !important; transition: all 0.3s !important; }
+        .moon-nav a:hover, .moon-nav a.active { color: #cc0000 !important; text-shadow: 0 0 10px #cc0000 !important; }
+        @media (max-width: 768px) {
+            .moon-nav { right: 50% !important; top: auto !important; bottom: 20px !important; transform: translateX(50%) !important; flex-direction: row !important; gap: 15px !important; padding: 12px 18px !important; border-radius: 50px !important; width: max-content !important; }
+            .moon-nav a { font-size: 1.1rem !important; }
+            .modal-main { flex-direction: column; padding: 20px; gap: 20px; }
+            .modal-left, .modal-right { width: 100%; }
+            .modal-name { font-size: 2rem; }
+            .modal-gallery { padding: 30px 15px; }
+            .page-title { font-size: 2.2rem; letter-spacing: 4px; }
+            .rel-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+            #music-btn { bottom: 100px; } #back-to-top { bottom: 170px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page-transition">
+        <div class="gothic-clock-loader">
+            <div class="clock-hand-loader hand-hour"></div>
+            <div class="clock-hand-loader hand-minute"></div>
+        </div>
+    </div>
+
+    <div class="page-border"></div>
+    <div class="nav-bar">
+        <a href="oc.html" class="back-btn"><i class="fas fa-arrow-left"></i> 返回 OC 档案馆</a>
+        <a href="index.html" class="back-btn">主页</a>
+        <a href="relationships.html" class="back-btn"><i class="fas fa-project-diagram"></i> 星图</a>
+    </div>
+
+    <h1 class="page-title reveal">OC 关 系 档 案</h1>
+    <p class="page-sub reveal">✟ 人物关系 <b>·</b> 点 击 查 看 记 录 ✟</p>
+
+    <div class="rel-toolbar reveal" id="rel-toolbar"></div>
+    <div class="rel-grid" id="rel-grid"></div>
+
+    <!-- 弹窗 -->
+    <div class="modal-overlay" id="dynamic-modal">
+        <div class="modal-content">
+            <div class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></div>
+
+            <div class="modal-header">
+                <h2 class="modal-name" id="rel-name">关系</h2>
+                <p class="modal-subtitle" id="rel-subtitle">Subtitle</p>
+            </div>
+
+            <div class="modal-main">
+                <div class="modal-left">
+                    <div class="rel-modal-pair">
+                        <div><img id="rel-img-a" src="" alt="A"></div>
+                        <div><img id="rel-img-b" src="" alt="B"></div>
+                    </div>
+                </div>
+                <div class="modal-right">
+                    <table class="stats-table" id="rel-stats"></table>
+                    <h3 class="story-title">关 系 记 录</h3>
+                    <div class="modal-story" id="rel-story"></div>
+                </div>
+            </div>
+
+            <div class="modal-gallery">
+                <h3 class="gallery-heading">✟ 影 像 ✟</h3>
+                <div class="gallery-images" id="rel-gallery"></div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgm" loop>
+        <source src="bgm.mp3" type="audio/mpeg">
+    </audio>
+    <button id="music-btn" title="播放/暂停音乐"><i class="fas fa-music"></i></button>
+    <button id="back-to-top" title="回到顶部"><i class="fas fa-chevron-up"></i></button>
+
+    <div class="petals-container" id="petals"></div>
+
+    <div class="moon-nav">
+        <a href="index.html" title="主页"><i class="fas fa-cross"></i></a>
+        <a href="oc.html" title="OC 档案馆"><i class="fas fa-book-skull"></i></a>
+        <a href="world.html" title="世界观档案"><i class="fas fa-globe"></i></a>
+        <a href="timeline.html" title="回溯时间线"><i class="fas fa-hourglass-half"></i></a>
+        <a href="relationships.html" title="人物关系星图"><i class="fas fa-project-diagram"></i></a>
+        <a href="game.html" title="RPG 游戏"><i class="fas fa-gamepad"></i></a>
+        <a href="renpy.html" title="视觉小说"><i class="fas fa-book-open"></i></a>
+        <a href="videos.html" title="视觉作品展示"><i class="fab fa-bilibili"></i></a>
+    </div>
+
+    <script>
+        /* ============================================================
+           ✏️ 只改这里：人物 + 关系
+           - OCS 里是两位角色的头像（直接换 img 链接即可）
+           - RELATIONS 里一条 = 一张关系卡 + 一个弹窗
+           - gallery 里放你想展示的画廊图，留空数组则不显示
+           ============================================================ */
+        const OCS = {
+            oc1: { name: "斯迈尔", img: "https://i2.hdslb.com/bfs/new_dyn/ec3794f8c300a7935af0f0acfac30605449174100.png" },
+            oc2: { name: "斯迈尔（粉发人类形态）", img: "https://i2.hdslb.com/bfs/new_dyn/f4e9dd0f117ca2c3c16cedee80d5f3df449174100.jpg" },
+            oc3: { name: "019", img: "https://i2.hdslb.com/bfs/new_dyn/d6df1e26d932e75daba58ee3cf2b4068449174100.jpg" },
+            oc4: { name: "022", img: "https://i2.hdslb.com/bfs/new_dyn/82fa81c4ff6ef069bc46955b46c638f9449174100.jpg" },
+            oc5: { name: "001", img: "https://i2.hdslb.com/bfs/new_dyn/dc8c21ef64cc3bd3e714e7aabd17560c449174100.jpg" },
+            oc6: { name: "卡罗拉", img: "https://i2.hdslb.com/bfs/new_dyn/ff8436d741c762d32867780b49588517449174100.jpg" },
+            oc7: { name: "玫瑰兔子", img: "https://i2.hdslb.com/bfs/new_dyn/3a527058a063af74c9bf7f6cf756abd7449174100.png" },
+            oc8: { name: "塞米尔", img: "https://i2.hdslb.com/bfs/new_dyn/d5879206debd79074f849198abc5d4c3449174100.jpg" },
+            oc9: { name: "？？？"}
+        };
+
+        const RELATIONS = [
+            {
+                id: "r1", a: "oc1", b: "oc2", label: "同一个人的不同形态", tag: "自恋（自卑？）狂",
+                stats: { "关系": "同一个人的不同的形态/工作和日常形态", "状态": "自恋狂来的" },
+                story: "斯迈尔的两个不同形态。\n斯迈尔是一个极度自恋或自卑的矛盾结合体，她只在乎她自己，她爱着自己的同时也厌恶着自己。\n白发形态多用于日常工作，粉发形态一般是在休息时间出现的，同时粉发形态才是她生前真正的模样。\n（作者发现嗑她的水仙会很爽）",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/b32753b96b29e8f2d81fc531160691e8449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/1111310b254371716360872e1d12934f449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/fa545290c0f83e8b9b2204190edb2647449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/f1a7aab982d2b530c132c7b3a5f7e5fd449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/824e3c77205dbf87492e1b0cba449ecf449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/1239ed58882578344512948e0698e585449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/27610fe015d577490b5014821d024fe5449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/eb7548537c4ba5ec10a249b249e200d9449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/193285990cb2db018905b5f1b7fc34b2449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/344681fc866e0c374ab416f5b0425160449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/5f317b3a6c7f1e0177ff3be30cde3b7d449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/007b17d88f6457ba5374c0ca2c213f5d449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/30c5719f3370e6d40fe03d2552669d53449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/11bb630237ee0e2010d76a8d3560acba449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/852ec78e15f2a9ed3e53358fc9385a1c449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/aafeb68ad945c56727db9828fc8da8a7449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/59b115868db2ccab20fa187bf391fb44449174100.jpg"
+                ]
+            },
+            {
+                id: "r2", a: "oc3", b: "oc4", label: "同 一 场 死 亡", tag: "同源 · 0019 / 0022",
+                stats: { "关系": "同源碎片", "状态": "分离", "记录人": "观测部", "最后更新": "无法确认" },
+                story: "它们从不交谈。\n但每隔一段时间，它们会在同一个梦里醒来，站在同一片没有边界的白色里，谁也叫不出对方的名字。\n它们只是知道：对方本来应该是自己。",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/f3acd96fcbadc69933258775706f1366449174100.png",
+                    "https://i2.hdslb.com/bfs/new_dyn/c993b0aaded5b965257f93d3f7ca561e449174100.jpg"
+                ]
+            },
+            {
+                id: "r3", a: "oc1", b: "oc5", label: "拾 得 者", tag: "监护 · 001",
+                stats: { "关系": "拾得者 / 被观察者", "状态": "未归档", "记录人": "斯迈尔", "最后更新": "很久以前" },
+                story: "001 是她从废墟里捡回来的。\n她教会它说话、走路、在镜子前微笑。她把 001 当作品，也当自己唯一一次失手。\n——所以当 001 开始问“我是谁”的时候，她第一次没有回答。",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/5ff550a580cbea3223a598715c64c086449174100.png",
+                    "https://i2.hdslb.com/bfs/new_dyn/dc8c21ef64cc3bd3e714e7aabd17560c449174100.jpg"
+                ]
+            },
+            {
+                id: "r4", a: "oc5", b: "oc3", label: "编 号 两 端", tag: "001 与 019",
+                stats: { "关系": "同类 / 竞争者", "状态": "失联", "记录人": "观测部", "最后更新": "清点失败" },
+                story: "001 被留下，019 被追捕。\n它们见过一面，在一条没有灯的走廊尽头。谁也没有说话，只是互相看了一眼——然后各自走向对方来的方向。",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/3a2ed3a921be09652033e07db1faf2cf449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/0fcd869438b8586edf3354db52696f89449174100.jpg"
+                ]
+            },
+            {
+                id: "r5", a: "oc1", b: "oc8", label: "本 体 与 复 制 体", tag: "同名 · 复制体",
+                stats: { "关系": "本体 / 复制体", "状态": "相互否认", "记录人": "塞米尔", "最后更新": "每一天" },
+                story: "塞米尔拥有她的脸、她的记忆、她说话时微微偏头的习惯。\n唯独没有她的名字。\n所以塞米尔每天都会对着镜子练习一遍：“我是塞米尔。”——像是在说服谁。",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/93c36ffc3250e0c36a6f2393aefc56ef449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/1527416d32ec90cb0da467d4ede1f6eb449174100.jpg"
+                ]
+            },
+            {
+                id: "r6", a: "oc6", b: "oc1", label: "第 六 十 秒", tag: "复生实验 · 失败品",
+                stats: { "关系": "实验体 / 负责人", "状态": "存活", "记录人": "Requiem 医疗组", "最后更新": "六十年前" },
+                story: "她死了六十秒，又被叫了回来。\n斯迈尔在记录上写：“复生成功，意识完整。”然后在括号里补了一句：“但不该回来。”\n现在，死而复生之人每天早上都会确认一次自己的心跳——不是怕死，是怕它还在跳。",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/ff8436d741c762d32867780b49588517449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/9b067b5923bc46da19b74dfc5cda102d449174100.png"
+                ]
+            },
+            {
+                id: "r7", a: "oc7", b: "oc1", label: "吉 祥 物 与 主 人", tag: "饲养 · 吉祥物",
+                stats: { "关系": "饲养者 / 吉祥物", "状态": "友好（存疑）", "记录人": "公司前台", "最后更新": "昨天" },
+                story: "玫瑰兔子是公司的吉祥物，也是唯一敢在斯迈尔办公室里睡觉的东西。\n没有人知道它吃什么，也没有人敢问。\n斯迈尔说：“它比我干净。”",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/2b56da570119376ca3168942ae37e2dd449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/3405b6ec3f4618f2f16316a312319efa449174100.png"
+                ]
+            },
+            {
+                id: "r8", a: "oc6", b: "oc8", label: "两 个 不 该 存 在 的 人", tag: "复生者 / 复制体",
+                stats: { "关系": "同类", "状态": "互相回避", "记录人": "（无记录）", "最后更新": "（无记录）" },
+                story: "一个从死亡里回来，一个从别人身上长出来。\n它们在同一张餐桌上吃过一次饭，全程没有人说话。\n临走时，复生者问：“你记得死是什么感觉吗？”复制体说：“不记得。你呢？”——两个人都没有回答。",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/f0bff77defb6e24cf400d70f733671f3449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/13199deea4d4d4311a5c5c17d8139e4b449174100.jpg"
+                ]
+            },
+            {
+                id: "r9", a: "oc9", b: "oc1", label: "加 密 档 案", tag: "访问被拒绝", locked: true,
+                stats: { "关系": "已加密", "状态": "不可读", "记录人": "？？？", "最后更新": "——" },
+                story: "该档案需要更高权限。\n已记录一次访问尝试。\n访问者：你。",
+                gallery: []
+            }
+        ];
+
+        /* ================= 以下逻辑一般不用改 ================= */
+        const grid = document.getElementById('rel-grid');
+        const toolbar = document.getElementById('rel-toolbar');
+        let activeFilter = 'all';
+
+        function nameOf(id) { return OCS[id] ? OCS[id].name : '???'; }
+
+        function renderChips() {
+            const names = ['all', ...Object.keys(OCS)];
+            toolbar.innerHTML = names.map(k => {
+                const text = k === 'all' ? '全部' : nameOf(k);
+                return `<button class="rel-chip${k === activeFilter ? ' active' : ''}" data-k="${k}">${text}</button>`;
+            }).join('');
+        }
+
+        function renderGrid() {
+            const list = RELATIONS.filter(r => activeFilter === 'all' || r.a === activeFilter || r.b === activeFilter);
+            grid.innerHTML = list.map(r => `
+                <div class="rel-card reveal${r.locked ? ' locked' : ''}" onclick="openRel('${r.id}')">
+                    <div class="rel-pair">
+                        <div class="rel-half"><img src="${OCS[r.a].img}" alt="${nameOf(r.a)}" loading="lazy" referrerpolicy="no-referrer"></div>
+                        <div class="rel-half"><img src="${OCS[r.b].img}" alt="${nameOf(r.b)}" loading="lazy" referrerpolicy="no-referrer"></div>
+                        <div class="rel-x">×</div>
+                        ${r.locked ? '<div class="rel-lock"><i class="fas fa-lock"></i></div>' : ''}
+                    </div>
+                    <div class="rel-label">
+                        <h3>${nameOf(r.a)} × ${nameOf(r.b)}</h3>
+                        <p>${r.label}</p>
+                        <span class="rel-tag">${r.tag}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.rel-card.reveal').forEach((el, i) => {
+                setTimeout(() => el.classList.add('active'), 40 + i * 60);
+            });
+        }
+
+        function openRel(id) {
+            const r = RELATIONS.find(x => x.id === id);
+            if (!r) return;
+
+            document.getElementById('rel-name').textContent = `${nameOf(r.a)} × ${nameOf(r.b)}`;
+            document.getElementById('rel-subtitle').textContent = r.label;
+            document.getElementById('rel-img-a').src = OCS[r.a].img;
+            document.getElementById('rel-img-b').src = OCS[r.b].img;
+
+            let rows = '';
+            for (const [k, v] of Object.entries(r.stats)) rows += `<tr><th>${k}</th><td>${v}</td></tr>`;
+            document.getElementById('rel-stats').innerHTML = rows;
+            document.getElementById('rel-story').textContent = r.story;
+
+            const box = document.getElementById('rel-gallery');
+            box.innerHTML = (r.gallery && r.gallery.length)
+                ? r.gallery.map(src => `<div class="gallery-img-box"><img src="${src}" alt="Gallery" loading="lazy" referrerpolicy="no-referrer"></div>`).join('')
+                : `<p style="color:#8a8a93;letter-spacing:2px;">✟ 无 可 展 示 的 影 像 ✟</p>`;
+
+            document.getElementById('dynamic-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            document.querySelector('.modal-content').scrollTop = 0;
+        }
+
+        function closeModal() {
+            document.getElementById('dynamic-modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('dynamic-modal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+
+        toolbar.addEventListener('click', function (e) {
+            const chip = e.target.closest('.rel-chip');
+            if (!chip) return;
+            activeFilter = chip.dataset.k;
+            renderChips();
+            renderGrid();
+        });
+
+        // 花瓣
+        const petalsContainer = document.getElementById('petals');
+        const redColors = [
+            'radial-gradient(circle at 30% 30%, #ff1a1a, #4a0000)',
+            'radial-gradient(circle at 30% 30%, #cc0000, #1a0000)',
+            'radial-gradient(circle at 30% 30%, #8b0000, #2a0000)',
+            'radial-gradient(circle at 30% 30%, #660000, #0a0000)'
+        ];
+        for (let i = 0; i < 150; i++) {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            const size = Math.random() * 18 + 5;
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size}px`;
+            petal.style.left = `${Math.random() * 100}vw`;
+            petal.style.background = redColors[Math.floor(Math.random() * redColors.length)];
+            petal.style.animationDuration = `${Math.random() * 8 + 6}s, ${Math.random() * 2 + 1.5}s`;
+            petal.style.animationDelay = `${Math.random() * 15}s, 0s`;
+            petalsContainer.appendChild(petal);
+        }
+
+        // 音乐
+        const bgm = document.getElementById('bgm');
+        const musicBtn = document.getElementById('music-btn');
+        const savedTime = sessionStorage.getItem('bgmTime');
+        if (savedTime) { bgm.currentTime = parseFloat(savedTime); }
+        bgm.addEventListener('timeupdate', () => { sessionStorage.setItem('bgmTime', bgm.currentTime); });
+        musicBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleMusic(); });
+        let hasClicked = false;
+        document.addEventListener('click', function () {
+            if (!hasClicked && bgm.paused) { hasClicked = true; toggleMusic(); }
+        });
+        function toggleMusic() {
+            if (bgm.paused) {
+                bgm.play();
+                sessionStorage.setItem('bgmPlaying', 'true');
+                musicBtn.classList.add('playing');
+                musicBtn.style.color = '#cc0000';
+            } else {
+                bgm.pause();
+                sessionStorage.setItem('bgmPlaying', 'false');
+                musicBtn.classList.remove('playing');
+                musicBtn.style.color = '#c9a063';
+            }
+        }
+        if (sessionStorage.getItem('bgmPlaying') === 'true') {
+            bgm.play().then(() => { musicBtn.classList.add('playing'); musicBtn.style.color = '#cc0000'; }).catch(() => {});
+        }
+
+        // 回到顶部
+        const backToTopBtn = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) { backToTopBtn.classList.add('show'); }
+            else { backToTopBtn.classList.remove('show'); }
+        });
+        backToTopBtn.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+        // 转场
+        document.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href && !href.startsWith('http') && !href.startsWith('#')) {
+                    e.preventDefault();
+                    document.getElementById('page-transition').classList.add('active');
+                    setTimeout(() => { window.location.href = href; }, 800);
+                }
+            });
+        });
+
+        // 初始化
+        renderChips();
+        renderGrid();
+        document.querySelectorAll('.page-title, .page-sub').forEach(el => el.classList.add('active'));
+    </script>
+</body>
+</html>

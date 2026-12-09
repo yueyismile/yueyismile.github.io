@@ -182,6 +182,12 @@
         #custom-context-menu div:hover { background: rgba(139, 0, 0, 0.3); color: #c9a063; }
         .card-3d-inner { transition: transform 0.1s ease-out; transform-style: preserve-3d; }
         
+        /* 关系档案入口 */
+        .relations-cta { text-align: center; margin: -20px auto 110px; padding: 0 5%; position: relative; z-index: 2; }
+        .relations-cta a { display: inline-flex; align-items: center; gap: 14px; padding: 16px 46px; border: 1px solid var(--accent-gold); color: var(--accent-gold); font-family: 'Cinzel', serif; font-size: 1.05rem; letter-spacing: 5px; text-decoration: none; background: rgba(139, 0, 0, 0.12); transition: all 0.4s ease; box-shadow: 0 0 25px rgba(139, 0, 0, 0.35), inset 0 0 25px rgba(139, 0, 0, 0.15); }
+        .relations-cta a:hover { color: #fff; border-color: var(--accent-blood); background: rgba(139, 0, 0, 0.45); box-shadow: 0 0 40px rgba(204, 0, 0, 0.5), inset 0 0 35px rgba(204, 0, 0, 0.25); letter-spacing: 7px; }
+        .relations-cta p { margin-top: 16px; color: var(--text-muted); font-size: 0.8rem; letter-spacing: 3px; }
+
         /* 滚动条 */
         ::-webkit-scrollbar { width: 10px; }
         ::-webkit-scrollbar-track { background: #040405; border-left: 1px solid #1a1a1a; }
@@ -290,7 +296,7 @@
                 <img src="https://i2.hdslb.com/bfs/new_dyn/2b56da570119376ca3168942ae37e2dd449174100.jpg" alt="OC">
                 <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg); font-size: 2rem; font-weight: 900; color: rgba(255, 255, 255, 0.6); text-shadow: 0px 0px 10px black, 0px 0px 5px black; pointer-events: none; z-index: 99; white-space: nowrap; letter-spacing: 4px;">月翼smile</div>
                 <div class="card-info">
-                    <h2 class="card-name">我只是一只路过的普通兔子</h2>
+                    <h2 class="card-name">兔兔我只是路过捏</h2>
                     <p class="card-title">"Requiem"公司 · 未解锁</p>
                 </div>
             </div>
@@ -317,6 +323,12 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- 关系档案入口 -->
+    <div class="relations-cta reveal">
+        <a href="relations.html"><i class="fas fa-project-diagram"></i> 人 物 关 系 档 案</a>
+        <p>✟ 人物关系档案 ✟</p>
     </div>
 
     <!-- 弹窗 -->
@@ -369,7 +381,7 @@
                     "姓名": "斯迈尔", "性别": "女", "生日": "10月1日",
                     "身高": "156 cm（不算高跟鞋）", "年龄": "？ (外表很年轻)", "阵营": "“Requiem”公司"
                 },
-                story: "  身着西装中性打扮的白发女子？“Requiem”公司的研究员，也干着类似杀手的工作，是公司人体实验研究人员/重要负责人，乐子人，看热闹不嫌事大，看起来非常佛系，其实心计很深的腹黑家伙，她最在乎的就是她自己，是一个极端的自恋狂（？）。本体是一个血肉模糊的人形怪物，诡异的人形上长着非常多的瘦长手臂和遍布全身的猩红色眼珠。身后是一对血肉做成的羽翼，每片羽毛上也都长着猩红色的眼珠，嘴部严重腐烂，像在咧嘴笑一样。百年前，厄喀德那教会工作的她却在暗地里对旧神的尸骸和食人怪物进行研究实验，希望获得永恒的生命和神明不朽的神力。不过她的恶劣行径最终还是被人揭发，她被视为异端并处于极刑，然而这一切都在她的计划之中，自己肉体的死亡便是她实验的最后一步，一个令人毛骨悚然的存在也在此刻诞生·······",
+                story: "  身着西装中性打扮的白发女子？“Requiem”公司的研究员，也干着类似杀手的工作，是公司人体实验研究人员/重要负责人，乐子人，看热闹不嫌事大，看起来非常佛系，其实心计很深的腹黑家伙，她只在乎她自己，是一个极端的自恋和自卑的矛盾结合体。本体是一个血肉模糊的人形怪物，诡异的人形上长着非常多的瘦长手臂和遍布全身的猩红色眼珠。身后是一对血肉做成的羽翼，每片羽毛上也都长着猩红色的眼珠，嘴部严重腐烂，像在咧嘴笑一样。百年前，厄喀德那教会工作的她却在暗地里对旧神的尸骸和食人怪物进行研究实验，希望获得永恒的生命和神明不朽的神力。不过她的恶劣行径最终还是被人揭发，她被视为异端并处于极刑，然而这一切都在她的计划之中，自己肉体的死亡便是她实验的最后一步，一个令人毛骨悚然的存在也在此刻诞生·······",
                 gallery: [
                     "https://i2.hdslb.com/bfs/new_dyn/eaee64671d0aafd65a29c34e72827cbc449174100.png",
                     "https://i2.hdslb.com/bfs/new_dyn/5ff550a580cbea3223a598715c64c086449174100.png",
@@ -413,7 +425,16 @@
                     "https://i2.hdslb.com/bfs/new_dyn/e6d76408ac1027fed6e54360c26d2140449174100.jpg",
                     "https://i2.hdslb.com/bfs/new_dyn/20590541ed2e3fe5a14683e3963f4453449174100.jpg",
                     "https://i2.hdslb.com/bfs/new_dyn/23e47ac28720885807b0e53736f0f6a1449174100.jpg",
-                    "https://i2.hdslb.com/bfs/new_dyn/a6af506d9d865a2be8069be0268bb1ae449174100.jpg"
+                    "https://i2.hdslb.com/bfs/new_dyn/a6af506d9d865a2be8069be0268bb1ae449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/eb7548537c4ba5ec10a249b249e200d9449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/193285990cb2db018905b5f1b7fc34b2449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/344681fc866e0c374ab416f5b0425160449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/5f317b3a6c7f1e0177ff3be30cde3b7d449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/007b17d88f6457ba5374c0ca2c213f5d449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/30c5719f3370e6d40fe03d2552669d53449174100.jpg",
+                    
+                    "https://i2.hdslb.com/bfs/new_dyn/852ec78e15f2a9ed3e53358fc9385a1c449174100.jpg"
+                    
                 ]
             },
             "oc2": {
@@ -466,7 +487,11 @@
                     "https://i2.hdslb.com/bfs/new_dyn/1239ed58882578344512948e0698e585449174100.jpg",
                     "https://i2.hdslb.com/bfs/new_dyn/27610fe015d577490b5014821d024fe5449174100.jpg",
                     "https://i2.hdslb.com/bfs/new_dyn/d69be5e3aaa7970814ede2ea77d0934f449174100.jpg",
-                    "https://i2.hdslb.com/bfs/new_dyn/c3f580105e5d7ee0d1c868d37eff1c8b449174100.jpg"
+                    "https://i2.hdslb.com/bfs/new_dyn/c3f580105e5d7ee0d1c868d37eff1c8b449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/11bb630237ee0e2010d76a8d3560acba449174100.jpg",
+                   
+                    "https://i2.hdslb.com/bfs/new_dyn/aafeb68ad945c56727db9828fc8da8a7449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/59b115868db2ccab20fa187bf391fb44449174100.jpg"
                 ]
             },
             "oc3": {
@@ -617,13 +642,7 @@
                     "身高": "档案未解锁", "年龄": "档案未解锁", "阵营": "档案未解锁"
                 },
                 story: "  档案未解锁",
-                gallery: [ "https://i2.hdslb.com/bfs/new_dyn/ff1c9a944eb02c5c62dd8f494ba07077449174100.jpg",
-                           "https://i2.hdslb.com/bfs/new_dyn/3d2693fc34bdee265910839019ba8f3e449174100.jpg",
-                           "https://i2.hdslb.com/bfs/new_dyn/ab5839863957a5bd6313741238759a92449174100.jpg",
-                           "https://i2.hdslb.com/bfs/new_dyn/58c4856971d603f78ca56952c9169f20449174100.jpg",
-                           "https://i2.hdslb.com/bfs/new_dyn/d005f7e4d4a9271a91fd022bad6cdd6e449174100.jpg",
-                           "https://i2.hdslb.com/bfs/new_dyn/244b91f667aaa2a371390413bc78fb3f449174100.jpg"
-                 ]
+                
             },
         };
 
