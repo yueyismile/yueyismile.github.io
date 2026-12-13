@@ -16,6 +16,7 @@
         }
         img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { cursor: crosshair; }
         html, body { height: auto !important; min-height: 100vh; max-width: 100vw; overflow-x: hidden; }
         body {
             background-color: var(--bg-dark); color: var(--text-main);
@@ -104,6 +105,7 @@
         .modal-left { width: 45%; position: relative; }
         .rel-modal-pair { display: flex; gap: 10px; }
         .rel-modal-pair > div { width: 50%; position: relative; }
+        .pair-wm { top: 50%; font-size: 1.3rem; letter-spacing: 3px; color: rgba(255, 255, 255, 0.5); }
         .rel-modal-pair img { width: 100%; border: 1px solid #444; padding: 8px; background: #000; box-shadow: 0 15px 40px rgba(0,0,0,0.8); display: block; }
 
         .modal-right { width: 55%; display: flex; flex-direction: column; justify-content: center; }
@@ -176,6 +178,17 @@
             .rel-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
             #music-btn { bottom: 100px; } #back-to-top { bottom: 170px; }
         }
+
+        /* 图片水印（与 OC 档案馆一致） */
+        .rel-watermark {
+            position: absolute; top: 74%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 1.5rem; font-weight: 900; letter-spacing: 4px;
+            color: rgba(255, 255, 255, 0.55);
+            text-shadow: 0 0 10px #000, 0 0 5px #000;
+            pointer-events: none; z-index: 99; white-space: nowrap;
+        }
+        .gallery-wm { top: 50%; font-size: 3rem; color: rgba(255, 255, 255, 0.4); }
     </style>
 </head>
 <body>
@@ -213,8 +226,8 @@
             <div class="modal-main">
                 <div class="modal-left">
                     <div class="rel-modal-pair">
-                        <div><img id="rel-img-a" src="" alt="A"></div>
-                        <div><img id="rel-img-b" src="" alt="B"></div>
+                        <div><img id="rel-img-a" src="" alt="A" loading="lazy" referrerpolicy="no-referrer"><div class="rel-watermark pair-wm">月翼smile</div></div>
+                        <div><img id="rel-img-b" src="" alt="B" loading="lazy" referrerpolicy="no-referrer"><div class="rel-watermark pair-wm">月翼smile</div></div>
                     </div>
                 </div>
                 <div class="modal-right">
@@ -299,14 +312,46 @@
                     "https://i2.hdslb.com/bfs/new_dyn/eb60afd8cf89244da8e9879ed63ee987449174100.jpg",
                     "https://i2.hdslb.com/bfs/new_dyn/226de329d63431425e815a05cabe92f5449174100.jpg",
                     "https://i2.hdslb.com/bfs/new_dyn/93c36ffc3250e0c36a6f2393aefc56ef449174100.jpg",
-                    "https://i2.hdslb.com/bfs/new_dyn/8f6134f8cdbdf578633b45f6a40202b3449174100.jpg"
+                    "https://i2.hdslb.com/bfs/new_dyn/8f6134f8cdbdf578633b45f6a40202b3449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/3ab53b8c12503c02cbd6e53b058bc12a449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/bd2f34801fef461920f86355d1c6b1f1449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/9a668b4d2371524eeb058d684c348db4449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/47d71b803a3c9292c8fa1a0af9fd4042449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/d1251c7453424b2abc1e6f1c3aa1d51d449174100.png"
                 ]
             },
             {
-                id: "r1", a: "oc3", b: "oc4", label: "情侣关系/曾经是同一个人", tag: "水仙/百合/相互病态执念",
+                id: "r2", a: "oc3", b: "oc4", label: "情侣关系/曾经是同一个人", tag: "水仙/百合/相互病态执念",
                 stats: { "关系": "情侣关系/曾经是同一个人", "状态": "交往中，暂时同居" },
                 story: "019和022是伪神的灵魂碎片，某种意义上来说曾经是同一个人。\n两人是情侣关系，这件事几乎公司人尽皆知，因为022对019的病态关注和占有欲已经到了走火入魔的地步，019表面不满实则非常享受022这样的态度.\n二者如果一定要争个攻受关系的话，那应该就属于互攻的关系了......\n022多少带点病娇属性，而019却也乐在其中，甚至会因为022偶尔忘记了去看她而不满，主打一个双向奔赴的病情，颠婆和颠婆凑一对了\n大多时候都是022占据攻势，019则喜欢扮猪吃老虎常扮演者柔弱的被害人模样，可真当022离开了她，恐怕充当病娇角色的人就是她了。\n无论是019还是022都是极端的重女角色。",
                 gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/750ab84ef1656a8f31a9548ba819ae15449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/11b92c65f4522a9218c69baaaed5923c449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/3cbb9be1d1b989567cc92c1152a869de449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/16415bdaf5f7991ded95ed65c61a278f449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/e4f8819801e5011f8ef07449edacea66449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/a29a3e34dec383a7a29be9d7a4dbcab8449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/c5e57478c5693813a2317ce589453df5449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/c0a517587f60568ed175db4f0037c630449174100.jpg"
+                    
+                ]
+            },
+            {
+                id: "r3", a: "oc1", b: "oc8", label: "疯狂的艺术家和她的艺术品/主仆关系/本体和克隆体关系", tag: "水仙...？",
+                stats: { "关系": "疯狂的艺术家和她的艺术品/主仆关系/本体和克隆体关系", "状态": "单向喜欢/主仆关系" },
+                story: "塞米尔是斯迈尔的性转版复制体，继承了斯迈尔曾经的记忆。\n斯迈尔创造了塞米尔并且称其为自己的得意之作，将其作为自己的仆从利用。\n似乎是继承了斯迈尔自恋的底层代码，塞米尔不知何时喜欢上了斯迈尔，但是斯迈尔本人对此非常有怨言。\n塞米尔在外人眼中是个重度精分的存在，平日里唯唯诺诺，看起来温和且纯良。但是一旦戴上面具又会彻底变成一个性格扭曲的变态虐杀狂，并且经常对斯迈尔进行花样骚扰，所以没少挨打（主要是被001揍）。",
+                gallery: [
+                    "https://i2.hdslb.com/bfs/new_dyn/13ed9fc3af9feb04e9ad506d5aafdd1d449174100.jpg",
+                    "https://i2.hdslb.com/bfs/new_dyn/f716c2bce4e068c4d1250f97e5d89bdb449174100.jpg"
+                    
+                ]
+            },
+             {
+                id: "r4", a: "oc5", b: "oc8", label: "家人/冤家", tag: "单向嫌弃/家人",
+                stats: { "关系": "家人/冤家/“好”兄弟姐妹？/仆从和大小姐", "状态": "单向嫌弃/互视为家人" },
+                story: "塞米尔和001是仆从和大小姐之间关系，但他们的相处模式更像“要好”的兄弟姐妹，视彼此为家人\n塞米尔明恋斯迈尔，而斯迈尔是001的养母，因此他们二人的关系特别微妙。\n001视塞米尔为好兄弟，但是塞米尔却想做001的爹（）\n因此001单方面嫌弃着塞米尔，喜欢对他进行各种恶作剧欺负他，但是也只允许她自己欺负他，其他人这么做了会被001报复。",
+                gallery: [
+                    
                     
                 ]
             },
@@ -336,6 +381,7 @@
                         <div class="rel-half"><img src="${OCS[r.a].img}" alt="${nameOf(r.a)}" loading="lazy" referrerpolicy="no-referrer"></div>
                         <div class="rel-half"><img src="${OCS[r.b].img}" alt="${nameOf(r.b)}" loading="lazy" referrerpolicy="no-referrer"></div>
                         <div class="rel-x">×</div>
+                        <div class="rel-watermark">月翼smile</div>
                         ${r.locked ? '<div class="rel-lock"><i class="fas fa-lock"></i></div>' : ''}
                     </div>
                     <div class="rel-label">
@@ -367,7 +413,7 @@
 
             const box = document.getElementById('rel-gallery');
             box.innerHTML = (r.gallery && r.gallery.length)
-                ? r.gallery.map(src => `<div class="gallery-img-box"><img src="${src}" alt="Gallery" loading="lazy" referrerpolicy="no-referrer"></div>`).join('')
+                ? r.gallery.map(src => `<div class="gallery-img-box"><img src="${src}" alt="Gallery" loading="lazy" referrerpolicy="no-referrer"><div class="rel-watermark gallery-wm">月翼smile</div></div>`).join('')
                 : `<p style="color:#8a8a93;letter-spacing:2px;">✟ 无 可 展 示 的 影 像 ✟</p>`;
 
             document.getElementById('dynamic-modal').classList.add('active');
@@ -412,6 +458,29 @@
             petal.style.animationDelay = `${Math.random() * 15}s, 0s`;
             petalsContainer.appendChild(petal);
         }
+
+        // 鼠标暗夜流光拖尾（与 OC 档案馆一致）
+        document.addEventListener('mousemove', function (e) {
+            if (Math.random() > 0.8) return;
+            const trail = document.createElement('div');
+            const colors = ['rgba(255, 0, 0, 0.8)', 'rgba(212, 175, 55, 0.8)', 'rgba(106, 27, 154, 0.8)'];
+            const size = Math.random() * 15 + 5;
+            trail.style.cssText = `
+                position: fixed; top: ${e.clientY}px; left: ${e.clientX}px;
+                width: ${size}px; height: ${size}px;
+                background: ${colors[Math.floor(Math.random() * colors.length)]};
+                border-radius: 50%; pointer-events: none; z-index: 999999;
+                box-shadow: 0 0 15px currentColor;
+                transform: translate(-50%, -50%);
+                transition: all 1.2s cubic-bezier(0.1, 0.8, 0.3, 1);
+            `;
+            document.body.appendChild(trail);
+            requestAnimationFrame(() => {
+                trail.style.transform = `translate(-50%, -50%) scale(0) translate(${Math.random() * 100 - 50}px, ${Math.random() * 100 - 50}px)`;
+                trail.style.opacity = '0';
+            });
+            setTimeout(() => { trail.remove(); }, 1200);
+        });
 
         // 音乐
         const bgm = document.getElementById('bgm');
