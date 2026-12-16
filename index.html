@@ -1058,22 +1058,55 @@
 
     <!-- ================= Live2D 看板娘 ================= -->
     <script>
-      var l2dScript = document.createElement('script');
-      l2dScript.src = 'https://cdn.jsdelivr.net/npm/oh-my-live2d@0.19.3/dist/index.min.js';
-      l2dScript.onload = function() {
-          OML2D.loadOml2d({
-              models: [
-                  {
-                      path: 'https://yueyismile.github.io/live2d/2.model3.json',
-                      scale: 0.15,
-                      position: [0, 60],
-                      stageLayout: 'left'
-                  }
-              ],
-              mobile: { show: false }
-          });
-      };
-      document.head.appendChild(l2dScript);
+    (function () {
+        var urls = [
+            'live2d/oh-my-live2d.min.js',
+            'https://fastly.jsdelivr.net/npm/oh-my-live2d@0.19.3/dist/index.min.js',
+            'https://unpkg.com/oh-my-live2d@0.19.3/dist/index.min.js',
+            'https://cdn.jsdelivr.net/npm/oh-my-live2d@0.19.3/dist/index.min.js'
+        ];
+        var tried = 0;
+        var timer = null;
+        function boot() {
+            if (window.__l2dBooted) return;
+            if (!window.OML2D || typeof window.OML2D.loadOml2d !== 'function') { next(); return; }
+            window.__l2dBooted = true;
+            try {
+                window.__l2d = window.OML2D.loadOml2d({
+                    models: [{
+                        path: 'https://yueyismile.github.io/live2d/2.model3.json',
+                        scale: 0.15,
+                        position: [0, 60],
+                        stageLayout: 'left'
+                    }],
+                    mobile: { show: false }
+                });
+            } catch (e) { console.error('[Live2D] init failed:', e); }
+        }
+        function next() {
+            clearTimeout(timer);
+            if (window.__l2dBooted) return;
+            if (tried >= urls.length) { console.error('[Live2D] all script sources failed'); return; }
+            var done = false;
+            var s = document.createElement('script');
+            function fail() {
+                if (done) return;
+                done = true;
+                next();
+            }
+            s.onload = function () {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                boot();
+            };
+            s.onerror = fail;
+            timer = setTimeout(fail, 7000);
+            s.src = urls[tried++];
+            document.head.appendChild(s);
+        }
+        next();
+    })();
     </script>
 
     <!-- ================= 哥特留言板 ================= -->
