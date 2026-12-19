@@ -460,6 +460,7 @@
         </div>
     </section>
     
+    
     <!-- 📺 主页 B 站视频专属展区 -->
     <section style="padding: 80px 5%; position: relative; z-index: 1; text-align: center; background: radial-gradient(circle at center, rgba(0,161,214,0.1), transparent 70%); border-top: 1px solid rgba(0,161,214,0.2);">
         <div class="reveal" style="max-width: 900px; margin: 0 auto; background: rgba(8, 8, 10, 0.85); border: 1px solid #00a1d6; box-shadow: 0 0 40px rgba(0, 161, 214, 0.2), inset 0 0 50px rgba(0,0,0,0.9); border-radius: 8px; padding: 50px 30px; position: relative; overflow: hidden;">
@@ -725,6 +726,64 @@
             </div>
         </div>
     </section>
+
+    <!-- 🕯️ 互动恐怖企划 -->
+    <section class="horror-preview-section" id="horror-portal">
+        <div class="horror-box reveal">
+            <div class="horror-copy">
+                <div class="horror-kicker">PRANK SITE · 模拟恐怖整蛊网站</div>
+                <h2 class="horror-title">做了一个整蛊网站</h2>
+                <p class="horror-sub">大学生调查问卷 · 人类生活观察计划</p>
+                <p class="horror-desc">《大学生日常生活调查问卷》——一个整蛊向互动网页。前两题看起来像正经的匿名调查，从第 3 题开始画面、题目与音效逐渐不对劲。你选择的每一个答案，都会被写进观察者的档案。</p>
+                <div class="horror-tags">
+                    <span>整蛊网站</span><span>模拟恐怖</span><span>网页互动</span><span>多分支结局</span><span>约 5–8 分钟</span>
+                </div>
+                <p class="horror-warn">含闪烁画面、突发音效与模拟恐怖内容，建议佩戴耳机；如感到不适可随时关闭。</p>
+                <div class="horror-actions">
+                    <a href="horror/" target="_blank" rel="noopener" class="btn-epic horror-enter">进入大学生调查问卷 <i class="fas fa-arrow-right"></i></a>
+                    <span class="horror-note">新窗口打开 · 支持手机竖屏</span>
+                </div>
+                <p class="horror-credit">代码与素材由 <strong>DeepSeek Harness</strong> 生成</p>
+            </div>
+            <a href="horror/" target="_blank" rel="noopener" class="horror-shot" aria-label="进入人类生活观察计划">
+                <img src="horror/assets/cctv_corridor.jpg" alt="整蛊网站 · 大学生调查问卷 · 监控画面" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+                <span class="horror-rec">● REC · CAM 04</span>
+                <span class="horror-sample">SAMPLE 014</span>
+            </a>
+        </div>
+    </section>
+    <style>
+        .horror-preview-section { padding: 80px 5%; position: relative; z-index: 1; background: radial-gradient(circle at center, rgba(139,0,0,0.12), transparent 70%); border-top: 1px solid rgba(139,0,0,0.35); border-bottom: 1px solid rgba(201,160,99,0.18); }
+        .horror-box { max-width: 1000px; margin: 0 auto; display: flex; flex-wrap: wrap; background: rgba(8,8,10,0.9); border: 1px solid rgba(139,0,0,0.65); box-shadow: 0 0 40px rgba(139,0,0,0.25), inset 0 0 50px rgba(0,0,0,0.9); border-radius: 6px; overflow: hidden; }
+        .horror-copy { flex: 1 1 480px; padding: 42px 38px; display: flex; flex-direction: column; justify-content: center; }
+        .horror-kicker { font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 3px; color: var(--accent-gold); opacity: 0.85; margin-bottom: 14px; }
+        .horror-title { font-family: 'Cinzel', 'Noto Serif SC', serif; font-size: 2.3rem; letter-spacing: 3px; color: #fff; margin: 0 0 4px; text-shadow: 0 0 18px rgba(204,0,0,0.45); }
+        .horror-sub { color: #c9a063; font-size: 1rem; letter-spacing: 2px; margin-bottom: 18px; }
+        .horror-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.9; margin: 0 0 18px; }
+        .horror-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .horror-tags span { padding: 3px 10px; font-size: 0.78rem; color: #ddd; border: 1px solid rgba(139,0,0,0.75); background: rgba(139,0,0,0.25); border-radius: 2px; letter-spacing: 1px; }
+        .horror-warn { color: #9a8f86; font-size: 0.78rem; line-height: 1.7; margin: 0 0 22px; }
+        .horror-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+        .horror-enter { padding: 14px 34px; color: #fff; border-color: var(--accent-blood); background: rgba(139,0,0,0.42); box-shadow: 0 0 20px rgba(204,0,0,0.35); margin: 0; }
+        .horror-enter:hover { background: rgba(139,0,0,0.7); box-shadow: 0 0 30px rgba(204,0,0,0.55); }
+        .horror-note { color: #8a8a93; font-size: 0.78rem; letter-spacing: 1px; }
+        .horror-shot { flex: 1 1 360px; min-height: 300px; position: relative; display: block; overflow: hidden; border-left: 1px solid rgba(139,0,0,0.35); background: #030304; }
+        .horror-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.86; filter: grayscale(15%) contrast(1.1); transition: transform 0.6s ease, opacity 0.4s ease; }
+        .horror-shot:hover img { transform: scale(1.04); opacity: 1; }
+        .horror-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(8,8,10,0.55), transparent 45%), repeating-linear-gradient(to bottom, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px); pointer-events: none; }
+        .horror-rec, .horror-sample { position: absolute; z-index: 2; font-family: 'Courier New', monospace; font-size: 0.72rem; letter-spacing: 1px; color: #ff5a5a; text-shadow: 0 0 6px rgba(204,0,0,0.8); }
+        .horror-rec { top: 14px; left: 16px; }
+        .horror-sample { bottom: 14px; right: 16px; color: rgba(255,255,255,0.55); }
+        .horror-credit { margin: 16px 0 0; font-size: 0.78rem; color: #9a8f86; letter-spacing: 1px; }
+        .horror-credit strong { color: var(--accent-gold); font-weight: 600; }
+        @media (max-width: 760px) {
+            .horror-preview-section { padding: 54px 5% 64px; }
+            .horror-copy { padding: 28px 20px; }
+            .horror-title { font-size: 1.8rem; }
+            .horror-shot { min-height: 220px; border-left: none; border-top: 1px solid rgba(139,0,0,0.35); }
+            .horror-enter { width: 100%; text-align: center; }
+        }
+    </style>
 
     <!-- 📊 访客计数器 -->
     <div style="text-align: center; margin: 40px 0 20px; position: relative; z-index: 2;">
@@ -1051,6 +1110,7 @@
         <a href="world.html" title="世界观档案"><i class="fas fa-globe"></i></a>
         <a href="timeline.html" title="回溯时间线"><i class="fas fa-hourglass-half"></i></a>
         <a href="relationships.html" title="人物关系档案"><i class="fas fa-project-diagram"></i></a>
+        <a href="horror/" target="_blank" rel="noopener" title="整蛊网站 · 大学生调查问卷"><i class="fas fa-skull"></i></a>
         <a href="game.html" title="RPG 游戏"><i class="fas fa-gamepad"></i></a>
         <a href="renpy.html" title="视觉小说"><i class="fas fa-book-open"></i></a>
         <a href="videos.html" title="视频作品展示"><i class="fab fa-bilibili"></i></a>
@@ -1108,6 +1168,7 @@
         next();
     })();
     </script>
+
 
     <!-- ================= 哥特留言板 ================= -->
     <div class="giscus" style="max-width: 1000px; margin: 40px auto; padding: 0 20px; position: relative; z-index: 9999;"></div>
@@ -1246,6 +1307,7 @@
             { title: "世界观档案", path: "world.html", icon: "fa-globe", desc: "阵营与设定" },
             { title: "回溯时间线", path: "timeline.html", icon: "fa-hourglass-half", desc: "编年史" },
             { title: "人物关系档案", path: "relationships.html", icon: "fa-project-diagram", desc: "Vis.js 星图" },
+            { title: "整蛊网站 · 大学生调查问卷", path: "https://yueyismile.github.io/horror/", icon: "fa-skull", desc: "模拟恐怖整蛊网页 · DeepSeek Harness 生成" },
             { title: "RPG 游戏 - Utopia", path: "game.html", icon: "fa-gamepad", desc: "在线游玩" },
             { title: "视觉小说 - Rotten Utopia", path: "renpy.html", icon: "fa-book-open", desc: "在线游玩" },
             { title: "影像圣殿 (B站)", path: "videos.html", icon: "fa-bilibili", desc: "视频作品展示" }
